@@ -21,13 +21,15 @@ from ytmusicapi import YTMusic
 # ไม่เปิดทั้งโฟลเดอร์เป็นไฟล์สาธารณะ ไม่งั้นคนอื่นดาวน์โหลดฐานข้อมูลสมาชิกได้
 app = Flask(__name__, static_folder=None)
 BASE = Path(__file__).resolve().parent
-KEY_FILE = BASE / "secret.key"
+DATA_DIR = Path(os.getenv("MUSIC_SEARCH_DATA_DIR", "/tmp/music-search-data" if os.getenv("VERCEL") else str(BASE)))
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+KEY_FILE = DATA_DIR / "secret.key"
 if not KEY_FILE.exists():
     KEY_FILE.write_text(secrets.token_hex(32))
 app.secret_key = KEY_FILE.read_text().strip()
 app.config.update(SESSION_COOKIE_SAMESITE="Lax", MAX_CONTENT_LENGTH=2 * 1024 * 1024)
-DB = BASE / "users.db"
-VERIFICATION_LOG = BASE / "verification.log"
+DB = DATA_DIR / "users.db"
+VERIFICATION_LOG = DATA_DIR / "verification.log"
 
 def query_db(sql, args=()):
     with closing(sqlite3.connect(DB)) as con, con:
@@ -120,7 +122,7 @@ def cover():
         return "", 502
 
 
-@app.get("/<any('style.css', 'app.js', 'features.js', 'bg.jpg', 'library.css', 'library.js', 'motion.css', 'motion.js', 'phone.css', 'lyrics-full.css', 'lyrics-full.js', 'tabbar.css', 'tabbar.js', 'ios.css', 'real.css', 'real.js', 'clip.js'):name>")
+@app.get("/<any('style.css', 'app.js', 'features.js', 'bg.jpg', 'library.css', 'library.js', 'motion.css', 'motion.js', 'phone.css', 'lyrics-full.css', 'lyrics-full.js', 'tabbar.css', 'tabbar.js', 'ios.css', 'real.css', 'reference.css', 'real.js', 'clip.js'):name>")
 def asset(name):
     return send_from_directory(BASE, name)
 

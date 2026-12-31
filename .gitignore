@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+secret.key
+users.db
+verification.log
+server.stdout.log
+server.stderr.log
+.env
