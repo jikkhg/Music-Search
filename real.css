@@ -1,0 +1,55 @@
+/* เก็บความสมจริง: แสงกระจก ความลึก และสัดส่วนแบบ iOS */
+.gl { --lx: 50%; --ly: 0%; }
+html body .gl::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; pointer-events: none;
+  background: radial-gradient(140px circle at var(--lx) var(--ly), #fff, #fff6 35%, transparent 70%), linear-gradient(160deg, #fffa, #fff1 35%, #fff1 65%, #fff7);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+html body .song { min-height: 64px; grid-template-columns: 48px minmax(0,1fr) auto auto; gap: 12px; }
+html body .song img { width: 48px; height: 48px; border-radius: 6px; }
+html body .song .title { font-size: 1rem; font-weight: 500; letter-spacing: -.01em; }
+html body .song .meta { font-size: .84rem; opacity: .6; }
+html body :is(.music-card, .station-card, .card):active { scale: .975; opacity: .8; transition: scale .1s, opacity .1s; }
+html body .music-card-art { position: relative; }
+html body .music-card-art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 .5px #8886, inset 0 1px 0 #fff5; pointer-events: none; }
+@media (max-width: 760px) {
+  html body:not(.artist-view) .shell { padding-inline: 20px; }
+  html body .page-title { font-size: 2.125rem; }
+  /* เนื้อหาค่อย ๆ จางหายใต้แถบล่าง */
+  body::after { content: ""; position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; height: 120px; pointer-events: none;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 80%, transparent));
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); -webkit-mask-image: linear-gradient(transparent, #000 70%); mask-image: linear-gradient(transparent, #000 70%); }
+}
+/* มินิเพลเยอร์กระจกชั้นเดียว ใส และเรียงถูกด้าน */
+@media (max-width: 760px) {
+  body::after { display: none !important; } /* ชั้นจางขาวใต้แถบทำให้กระจกดูทึบ */
+  html body #player .bar { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; min-height: 0 !important; width: 100%; }
+  html body #player .bar > #miniCover { order: 1 !important; flex: none; }
+  html body #player .bar > .now { order: 2 !important; text-align: left !important; justify-self: start; }
+  html body #player .now p { text-align: left !important; }
+  html body #player .bar > [data-player="toggle"] { order: 3 !important; }
+  html body #player .bar > [data-player="next"] { order: 4 !important; }
+  html body #player .bar > .ic { background: none !important; box-shadow: none !important; width: 40px; height: 40px; flex: none; }
+  html body #player, html body .mobile-nav::before, html body .mobile-nav button[data-view="browse"] {
+    background: linear-gradient(180deg, color-mix(in srgb, Canvas 38%, transparent), color-mix(in srgb, Canvas 16%, transparent)) !important;
+    -webkit-backdrop-filter: blur(7px) saturate(2.6) contrast(1.05) !important; backdrop-filter: blur(7px) saturate(2.6) contrast(1.05) !important;
+    border: 0 !important;
+    box-shadow: 0 10px 30px #0003, 0 0 0 .5px #0002, inset 0 1px 1px #fff, inset 0 -1px 1px #fffc, inset 10px 6px 16px -10px #fff, inset -10px -6px 16px -10px #fff, inset 0 0 22px #fff3 !important; }
+  html.refract body #player, html.refract body .mobile-nav::before { -webkit-backdrop-filter: url(#liquid) blur(3px) saturate(2.4) !important; backdrop-filter: url(#liquid) blur(3px) saturate(2.4) !important; }
+}
+@media (max-width: 760px) and (prefers-color-scheme: dark) {
+  html body #player, html body .mobile-nav::before, html body .mobile-nav button[data-view="browse"] { box-shadow: 0 10px 30px #0008, inset 0 1px 1px #fff7, inset 0 -1px 1px #fff3, inset 0 0 22px #ffffff14 !important; }
+}
+/* คอม: กระจกเฉพาะแถบควบคุม ไม่ครอบกรอบวิดีโอ */
+@media (min-width: 761px) {
+  html body #player { background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; padding: 0 !important; }
+  html body #player .screen { width: 200px; height: 200px; margin: 0 0 8px auto; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 30px #0004; }
+  html body #player .screen > * { width: 100%; height: 100%; }
+  html body #player .bar { position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 8px 18px; border: 0 !important; border-radius: 999px;
+    background: color-mix(in srgb, Canvas 55%, transparent) !important; -webkit-backdrop-filter: blur(18px) saturate(2.2) !important; backdrop-filter: blur(18px) saturate(2.2) !important;
+    box-shadow: 0 14px 40px #0003, 0 0 0 .5px #0002, inset 0 1px 1px #fff9, inset 0 -1px 1px #fff5 !important; }
+  html body #player .bar > * { flex: none; margin: 0; }
+  html body #player .bar > .now { flex: 1 1 140px; min-width: 100px; overflow: hidden; }
+  html body #player .now p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
+  html body #player .bar > .mini-progress { flex: 1 1 80px; width: 80px; min-width: 0; }
+  html body #player .bar > #volume { width: 80px; }
+}
+@media (min-width: 761px) and (max-width: 1150px) { html body #player .bar > :is(#volume, .mini-progress) { display: none !important; } }

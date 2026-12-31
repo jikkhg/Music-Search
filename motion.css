@@ -1,0 +1,33 @@
+/* แอนิเมชันทั้งแอป — ปิดเองเมื่อเครื่องตั้งค่า "ลดการเคลื่อนไหว" */
+@media (prefers-reduced-motion: no-preference) {
+  :root { --spring: cubic-bezier(.34,1.56,.64,1); --smooth: cubic-bezier(.22,1,.36,1); }
+
+  .m-in { animation: mIn .7s var(--smooth) backwards; animation-delay: calc(var(--m) * 45ms); }
+  @keyframes mIn { from { opacity: 0; translate: 0 28px; scale: .94; filter: blur(8px); } }
+
+  #player:not([hidden]) { animation: mUp .65s var(--smooth); }
+  @keyframes mUp { from { opacity: 0; translate: 0 110%; } }
+
+  #queuePanel:not([hidden]), .lyrics.lyrics-open:not([hidden]) { animation: mSide .55s var(--smooth); }
+  @keyframes mSide { from { opacity: 0; translate: 60px 0; } }
+
+  #toast:not([hidden]), #suggest:not([hidden]), dialog[open] { animation: mPop .45s var(--spring); }
+  @keyframes mPop { from { opacity: 0; scale: .9; translate: 0 10px; } }
+  dialog[open]::backdrop { animation: mFade .35s; }
+  @keyframes mFade { from { opacity: 0; } }
+
+  #suggest li { animation: mSide .4s var(--smooth) backwards; }
+  #suggest li:nth-child(2) { animation-delay: 30ms; }
+  #suggest li:nth-child(3) { animation-delay: 60ms; }
+  #suggest li:nth-child(n+4) { animation-delay: 90ms; }
+
+  .tabs button svg, .mobile-nav svg { transition: scale .4s var(--spring), rotate .4s var(--spring); }
+  .tabs button:hover svg { scale: 1.2; rotate: -8deg; }
+  .mobile-nav button.on svg { scale: 1.18; }
+
+  .song { transition: background-color .25s; }
+  @media (hover: hover) {
+    .music-card img, .station-card { transition: scale .45s var(--spring); }
+    .music-card:hover img, .station-card:hover { scale: 1.04; }
+  }
+}

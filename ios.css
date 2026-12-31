@@ -1,0 +1,57 @@
+/* ธีมรวมสไตล์ iOS 27 */
+:root { --glass: color-mix(in srgb, Canvas 64%, transparent); --edge: inset 0 1px 1px #fff8, inset 0 -1px 1px #fff3, 0 0 0 .5px #8883; --lift: 0 10px 30px #0000001f; --hair: color-mix(in srgb, CanvasText 11%, transparent); }
+html body { font-family: -apple-system, BlinkMacSystemFont, "IBM Plex Sans Thai Looped", sans-serif; -webkit-font-smoothing: antialiased; letter-spacing: -.005em; }
+html body:not(.artist-view) { --accent: #ff2d55; background: radial-gradient(70vw 50vh at 100% 0, #ff2d5517, transparent 70%), radial-gradient(60vw 50vh at 0 30%, #5856d614, transparent 70%), var(--bg); background-attachment: fixed; }
+
+/* หัวข้อใหญ่ */
+html body .page-title { font-size: clamp(2rem, 5vw, 2.6rem); font-weight: 800; letter-spacing: -.025em; margin: 14px 0 18px; }
+html body #results h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -.015em; }
+
+/* แถบข้าง เมนู หน้าต่าง = แผ่นกระจก */
+html body :is(.side, .menu, dialog, .toast, .suggest, .panel) { background: var(--glass); -webkit-backdrop-filter: blur(30px) saturate(2); backdrop-filter: blur(30px) saturate(2); border: 0; box-shadow: var(--edge), var(--lift); }
+@media (min-width: 761px) { html body .side { top: 10px; bottom: 10px; left: 10px; height: auto; width: 228px; border-radius: 26px; } }
+html body :is(.menu, dialog, .suggest) { border-radius: 24px; }
+html body .toast { border-radius: 999px; }
+html body dialog::backdrop { background: #0004; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+html body .tabs button { border-radius: 14px; font-weight: 500; }
+html body .tabs button.on { background: color-mix(in srgb, CanvasText 9%, transparent); color: var(--accent); }
+
+/* ช่องค้นหาและปุ่มแบบแคปซูล */
+html body .search input { border: 0; border-radius: 999px; min-height: 46px; padding-inline: 20px; background: var(--glass); box-shadow: var(--edge), var(--lift); }
+html body .search input:focus-visible { outline: 2px solid var(--accent); }
+html body :is(.search button, .btn, .chip) { border: 0; border-radius: 999px; font-weight: 600; }
+html body .btn { background: var(--glass); color: var(--accent); box-shadow: var(--edge); }
+
+/* รายการเพลง */
+html body .songs { padding: 0; }
+html body .song { border: 0; border-bottom: .5px solid var(--hair); border-radius: 0; background: none; box-shadow: none; padding-block: 9px; }
+html body .song:hover { background: color-mix(in srgb, CanvasText 6%, transparent); border-radius: 14px; }
+html body .song img { border-radius: 8px; box-shadow: 0 0 0 .5px var(--hair); }
+
+/* การ์ดและปก */
+html body :is(.card, .station-card, .hero) { border-radius: 24px; box-shadow: inset 0 1px 1px #fff6, var(--lift); }
+html body .music-card { border: 0; background: none; box-shadow: none; }
+html body .music-card-art, html body .music-card-art img { border-radius: 16px; }
+html body .music-card-art { box-shadow: var(--lift); }
+html body .music-card-title { font-weight: 600; }
+html body .skeleton { border-radius: 16px; }
+
+/* แถบเล่นเพลงบนคอม */
+@media (min-width: 761px) { html body #player { border: 0; border-radius: 999px; padding-inline: 20px; background: var(--glass); -webkit-backdrop-filter: blur(30px) saturate(2); backdrop-filter: blur(30px) saturate(2); box-shadow: var(--edge), 0 16px 44px #0003; } }
+@media (prefers-reduced-transparency: reduce) { :root { --glass: Canvas; } }
+/* เมนูข้าง: เลื่อนได้แต่ไม่โชว์แถบเลื่อน และมีขอบเส้นเดียว */
+html body .side, html body .side .tabs { scrollbar-width: none; overscroll-behavior: contain; }
+html body .side::-webkit-scrollbar, html body .side .tabs::-webkit-scrollbar { display: none; }
+html body .side.gl::after { display: none; }
+
+/* ช่องค้นหา: แคปซูลชั้นเดียว */
+html body .searchbox .search { align-items: center; gap: 4px; padding: 4px; border: 0; border-radius: 999px; background: var(--glass); box-shadow: var(--edge), var(--lift); }
+html body .searchbox .search input, html body .searchbox .search input:focus-visible { border: 0; outline: 0; background: transparent; box-shadow: none; min-height: 40px; }
+html body .searchbox .search:focus-within { box-shadow: 0 0 0 2px #ff2d55, var(--lift); }
+html body .searchbox .search button { background: transparent; box-shadow: none; color: CanvasText; }
+html body .searchbox .search button:hover { background: color-mix(in srgb, CanvasText 10%, transparent); }
+/* บนคอมไม่ต้องมีเมนูมือถือ (ใช้แถบข้างแทน) */
+@media (min-width: 761px) { html body .mobile-nav { display: none !important; } }
+/* ซ่อนแถบเลื่อนของหน้าเว็บ แต่ยังเลื่อนได้ตามปกติ */
+html, html body { scrollbar-width: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }

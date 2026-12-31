@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f2f7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Music Search</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="library.css">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="phone.css">
+  <link rel="stylesheet" href="lyrics-full.css">
+  <link rel="stylesheet" href="tabbar.css">
+  <link rel="stylesheet" href="ios.css">
+  <link rel="stylesheet" href="real.css">
+</head>
+<body>
+  <aside class="side">
+    <h1 class="brand">Music Search</h1>
+    <nav class="tabs">
+      <p class="nav-label">เมนู</p>
+      <button type="button" data-view="home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg> หน้าหลัก</button>
+      <button type="button" data-view="browse"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg> ค้นหา</button>
+      <button type="button" data-view="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg> มาแรง</button>
+      <button type="button" data-view="radio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg> วิทยุ</button>
+      <p class="nav-label nav-label-secondary">คลังเพลง</p>
+      <button type="button" data-view="recent"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg> เล่นล่าสุด</button>
+      <button type="button" data-view="artists"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg> ศิลปิน</button>
+      <button type="button" data-view="albums"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="12" r="3"/></svg> อัลบั้ม</button>
+      <button type="button" data-view="songs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg> เพลง</button>
+      <button type="button" data-view="lists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 12h12M4 18h8M20 8v10"/></svg> เพลย์ลิสต์</button>
+      <button type="button" data-view="charts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg> เพลงฮิต</button>
+      <button type="button" data-view="favs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg> เพลงโปรด</button>
+      <button type="button" data-view="replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6M4 4v5h5"/></svg> สรุปการฟัง</button>
+      <div id="pins"></div>
+    </nav>
+    <button type="button" id="customize">ปรับแต่งแถบข้าง</button>
+    <button type="button" id="account">เข้าสู่ระบบ</button>
+  </aside>
+  <div class="shell">
+    <div class="searchbox">
+      <form id="searchForm" class="search" role="search">
+        <input id="query" type="search" placeholder="ค้นหาเพลงหรือศิลปิน" aria-label="ค้นหาเพลงหรือศิลปิน" autocomplete="off" required>
+        <button type="submit">ค้นหา</button>
+      </form>
+      <ul id="suggest" class="suggest" hidden></ul>
+    </div>
+    <main id="layout">
+      <aside id="services" class="services" hidden></aside>
+      <section id="results" aria-live="polite"></section>
+    </main>
+  </div>
+  <nav class="mobile-nav" aria-label="เมนูโทรศัพท์">
+    <button type="button" data-view="home" class="on" aria-label="หน้าหลัก">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>
+      <span>หน้าหลัก</span>
+    </button>
+    <button type="button" data-view="new" aria-label="มาแรง">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+      <span>มาแรง</span>
+    </button>
+    <button type="button" data-view="radio" aria-label="วิทยุ">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>
+      <span>วิทยุ</span>
+    </button>
+    <button type="button" data-view="songs" aria-label="คลังเพลง">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>
+      <span>คลัง</span>
+    </button>
+    <button type="button" data-view="browse" aria-label="ค้นหา">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>
+      <span>ค้นหา</span>
+    </button>
+  </nav>
+  <aside id="player" hidden>
+    <div class="screen"><div id="yt"></div></div>
+    <div class="bar">
+      <button type="button" class="ic" data-player="shuffle" aria-label="สุ่มเพลง" aria-pressed="false" title="สุ่มเพลง"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4L17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button><button type="button" class="ic" data-player="prev" aria-label="ก่อนหน้า" title="ก่อนหน้า"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6 3 12l8 6zM21 6l-8 6 8 6z"/></svg></button><button type="button" class="ic" data-player="toggle" aria-label="เล่นหรือหยุด" title="เล่นหรือหยุด"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 4v16l13-8z"/></svg></button><button type="button" class="ic" data-player="next" aria-label="ถัดไป" title="ถัดไป"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 8 6-8 6zM13 6l8 6-8 6z"/></svg></button><button type="button" class="ic" data-player="repeat" aria-label="เล่นซ้ำ" aria-pressed="false" title="เล่นซ้ำ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12V9a3 3 0 0 1 3-3h12m-3-3 3 3-3 3M20 12v3a3 3 0 0 1-3 3H5m3 3-3-3 3-3"/></svg></button>
+      <button type="button" class="mini-cover" id="miniCover" aria-label="เปิดหน้าต่างเล่นเพลง"><img id="miniCoverImage" alt=""></button>
+      <div class="now"><p id="nowTitle" class="title">ยังไม่ได้เล่นเพลง</p><p id="nowMeta" class="meta"></p></div>
+      <input id="miniProgress" class="mini-progress" type="range" min="0" max="100" value="0" aria-label="ตำแหน่งเพลง">
+      <button type="button" class="ic" id="queueToggle" aria-label="คิวเพลง" aria-pressed="false" title="คิวเพลง"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h16M4 16h9M17 14v6l4-3z"/></svg></button>
+      <button type="button" class="ic" data-player="lyrics" aria-label="เนื้อเพลง" aria-pressed="false" title="เนื้อเพลง"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+      <input id="volume" type="range" min="0" max="100" value="80" aria-label="ระดับเสียง">
+    </div>
+  </aside>
+  <section id="expandedPlayer" class="expanded-player" hidden aria-label="หน้าต่างเล่นเพลง">
+    <button type="button" class="expanded-close" id="expandedClose" aria-label="ปิดหน้าต่างเล่นเพลง">×</button>
+    <div class="expanded-inner">
+      <div class="expanded-art-wrap"><img id="expandedArt" class="expanded-art" alt="ปกเพลง"></div>
+      <div class="expanded-info">
+        <p class="expanded-kicker">กำลังเล่น</p>
+        <div class="expanded-head"><div class="expanded-names"><h2 id="expandedTitle">ยังไม่ได้เล่นเพลง</h2><p id="expandedArtist" class="expanded-artist"></p></div><button type="button" class="expanded-star" data-expanded="fav" aria-label="เพิ่มเพลงโปรด" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg></button><button type="button" class="expanded-star" data-expanded="lyrics" aria-label="เนื้อเพลง" title="เนื้อเพลง"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button></div>
+        <div class="progress-wrap"><input id="expandedProgress" type="range" min="0" max="100" value="0" aria-label="ตำแหน่งเพลง"><div class="time-row"><span id="expandedElapsed">0:00</span><span id="expandedRemaining">-0:00</span></div></div>
+        <div class="expanded-controls">
+          <button type="button" class="expanded-control mode-control" data-expanded="shuffle" aria-label="สุ่มเพลง" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4L17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button><button type="button" class="expanded-control" data-expanded="prev" aria-label="เพลงก่อนหน้า"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6 3 12l8 6zM21 6l-8 6 8 6z"/></svg></button>
+          <button type="button" class="expanded-play" data-expanded="toggle" aria-label="เล่นหรือหยุด"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="expandedPlayIcon" d="M7 4v16l13-8z"/></svg></button>
+          <button type="button" class="expanded-control" data-expanded="next" aria-label="เพลงถัดไป"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 8 6-8 6zM13 6l8 6-8 6z"/></svg></button><button type="button" class="expanded-control mode-control" data-expanded="repeat" aria-label="เล่นซ้ำ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12V9a3 3 0 0 1 3-3h12m-3-3 3 3-3 3M20 12v3a3 3 0 0 1-3 3H5m3 3-3-3 3-3"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="lyrics" class="lyrics" aria-label="เนื้อเพลง" hidden>
+    <header><h2 id="lyricsTitle"></h2><button type="button" class="btn" id="lyricsClose">ปิด</button></header>
+    <div id="lines" class="lines"></div>
+  </section>
+  <p id="toast" class="toast" role="status" hidden></p>
+  <aside id="queuePanel" class="panel" hidden aria-label="คิวเพลง"><header><h2>ถัดไป</h2><button type="button" id="queueClose">ปิด</button></header><div class="queue-tools"><button type="button" id="autoplay" aria-pressed="true">∞ เล่นอัตโนมัติ</button><button type="button" id="queueClear">ล้างคิวถัดไป</button></div><ol id="queueList"></ol></aside>
+  <dialog id="dialog"></dialog>
+  <div id="menu" class="menu" role="menu" hidden></div>
+  <script src="app.js"></script>
+  <script src="features.js"></script>
+  <script src="library.js"></script>
+  <script src="motion.js"></script>
+  <script src="lyrics-full.js"></script>
+  <script src="tabbar.js"></script>
+  <script src="real.js"></script>
+  <script src="clip.js"></script>
+</body>
+</html>
