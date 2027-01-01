@@ -1,6 +1,8 @@
 /* Desktop reference layout based on the selected Music Search website. */
 @media (min-width: 761px) {
   html body {
+    --desktop-side: clamp(188px, 13.2vw, 236px);
+    --desktop-gutter: clamp(20px, 2vw, 40px);
     --bg: #fbfbfd;
     --side: rgba(255, 255, 255, 0.82);
     --text: #242426;
@@ -14,14 +16,14 @@
   }
 
   html body .side {
-    top: 16px;
-    bottom: 16px;
-    left: 15px;
-    width: 343px;
+    top: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: var(--desktop-side);
     height: auto;
-    padding: 38px 22px 24px;
+    padding: clamp(14px, 1.1vw, 18px) clamp(10px, .75vw, 14px) 12px;
     border: 1px solid rgba(229, 229, 234, 0.9);
-    border-radius: 34px;
+    border-radius: 26px;
     background: rgba(255, 255, 255, 0.82);
     box-shadow: 0 20px 45px rgba(0, 0, 0, 0.08), inset 0 1px rgba(255, 255, 255, 0.95);
     -webkit-backdrop-filter: blur(28px) saturate(160%);
@@ -29,41 +31,45 @@
   }
 
   html body .side .brand {
-    margin: 0 14px 34px;
+    margin: 0 8px clamp(10px, .8vw, 14px);
     color: #242426;
-    font-size: 1.55rem;
+    font-size: clamp(1rem, 1vw, 1.15rem);
     font-weight: 700;
     letter-spacing: -0.02em;
   }
 
-  html body .tabs { padding: 0; }
+  html body .tabs {
+    padding: 0;
+  }
 
   html body .tabs .nav-label {
-    margin: 0 14px 12px;
+    margin: 0 8px 4px;
     color: #85858a;
-    font-size: 0.8rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0;
     text-transform: none;
   }
 
-  html body .tabs .nav-label-secondary { margin-top: 28px; }
+  html body .tabs .nav-label-secondary {
+    margin-top: 14px;
+  }
 
   html body .tabs button {
-    min-height: 48px;
-    margin: 0 0 3px;
-    padding: 10px 16px;
-    gap: 12px;
-    border-radius: 16px;
+    min-height: clamp(30px, 1.7vw, 34px);
+    margin: 0 0 1px;
+    padding: 4px 10px;
+    gap: 8px;
+    border-radius: 10px;
     color: #303036;
-    font-size: 1.05rem;
+    font-size: clamp(.78rem, .78vw, .86rem);
     font-weight: 400;
   }
 
   html body .tabs button svg {
-    width: 23px;
-    height: 23px;
-    flex: 0 0 23px;
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
     stroke: #ff2d55;
   }
 
@@ -74,43 +80,43 @@
   }
 
   html body .shell {
-    margin-left: 343px;
-    padding: 30px 52px 180px;
+    margin-left: var(--desktop-side);
+    padding: clamp(24px, 1.56vw, 30px) var(--desktop-gutter) 180px;
   }
 
   html body .searchbox {
     width: 100%;
-    max-width: 930px;
-    margin: 0 auto 82px;
+    max-width: clamp(420px, 32vw, 560px);
+    margin: 0 auto clamp(24px, 2vw, 36px);
   }
 
   html body .searchbox .search {
-    min-height: 74px;
-    padding: 5px 7px 5px 35px;
+    min-height: 42px;
+    padding: 3px 4px 3px 16px;
     border: 1px solid #e5e5ea;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.9);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.07);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
   }
 
   html body .searchbox .search input {
-    min-height: 62px;
+    min-height: 34px;
     padding: 0;
     color: #77777d;
-    font-size: 1.35rem;
+    font-size: .95rem;
   }
 
   html body .searchbox .search button {
-    min-height: 62px;
-    padding: 0 32px;
+    min-height: 34px;
+    padding: 0 16px;
     color: #141414;
-    font-size: 1.2rem;
+    font-size: .9rem;
     font-weight: 700;
   }
 
   html body #results {
-    max-width: 1180px;
-    margin: 0 10px;
+    max-width: clamp(980px, 61.5vw, 1180px);
+    margin: 0 clamp(8px, .52vw, 10px);
   }
 
   html body #results .state {
@@ -121,23 +127,66 @@
 
   html body #results .state h2 {
     color: #85858a;
-    font-size: 2rem;
+    font-size: clamp(1.7rem, 1.67vw, 2rem);
     font-weight: 600;
   }
 
   html body #results .state p {
     color: #85858a;
-    font-size: 1.25rem;
+    font-size: clamp(1.05rem, 1.04vw, 1.25rem);
   }
 
   html body #results .state .btn {
-    min-height: 50px;
+    min-height: clamp(44px, 2.6vw, 50px);
     margin-top: 10px;
-    padding: 0 28px;
+    padding: 0 clamp(22px, 1.46vw, 28px);
     border: 1px solid #e5e5ea;
     border-radius: 999px;
     background: #fff;
     color: #ff2d55;
-    font-size: 1.05rem;
+    font-size: clamp(.95rem, .88vw, 1.05rem);
+  }
+
+  /* Keep the desktop UI comfortable on Windows displays using 125–150% scaling. */
+  html body #results > .page-title {
+    font-size: clamp(1.7rem, 1.67vw, 2rem);
+  }
+
+  html body .music-card {
+    flex-basis: clamp(150px, 9.1vw, 174px);
+  }
+
+  html body #player {
+    left: var(--desktop-side);
+    right: clamp(12px, 1.05vw, 20px);
+    max-width: clamp(680px, 61vw, 1080px);
+  }
+
+  html body #player .bar {
+    gap: clamp(4px, .31vw, 6px);
+    padding: clamp(6px, .42vw, 8px) clamp(10px, .94vw, 18px);
+  }
+
+  html body #player .bar > .ic {
+    width: clamp(36px, 2.08vw, 40px);
+    min-width: clamp(36px, 2.08vw, 40px);
+    height: clamp(36px, 2.08vw, 40px);
+  }
+
+  html body #player .bar > .mini-cover {
+    width: clamp(40px, 2.29vw, 44px);
+    height: clamp(40px, 2.29vw, 44px);
+  }
+
+  html body #player .bar > .now {
+    flex-basis: clamp(90px, 7.3vw, 140px);
+    min-width: clamp(80px, 5.2vw, 100px);
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1150px) {
+  /* On genuinely narrow desktop viewports, keep the main controls from wrapping. */
+  html body #player .bar > :is(#volume, .mini-progress) {
+    display: none !important;
   }
 }
