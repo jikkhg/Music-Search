@@ -127,3 +127,9 @@ html body .ny-float { display: none !important; }
 /* ปุ่มโหมดเต็มจอในแถบข้าง ใช้หน้าตาเดียวกับปุ่มข้าง ๆ */
 #ui2Full { flex: none; width: 100%; margin: 6px 0; padding: 10px; border: 0; border-radius: 14px; background: #8882; color: inherit; font: inherit; cursor: pointer; }
 html body.artist-view #ui2Full { color: #fff; }
+/* ให้เข้ากับแถบข้างแบบกะทัดรัดใน reference.css (เยื้องซ้าย 12px) */
+@media (min-width: 761px) {
+  html body.artist-view .shell { margin-left: calc(var(--desktop-side, 188px) + 24px); }
+  html body #player { left: calc(var(--desktop-side, 188px) + 24px); }
+  html body .side #ui2Full { min-height: 30px; margin: 2px 0; padding: 4px 10px; border-radius: 10px; font-size: clamp(.78rem, .78vw, .86rem); }
+}
