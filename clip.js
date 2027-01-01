@@ -244,8 +244,9 @@
   const menu = document.createElement('div');
   menu.hidden = true;
   select.before(wrap);
-  menu.append(select, close);
+  menu.append(select);
   wrap.append(dots, menu);
+  wrap.after(close); // ปุ่มปิดอยู่ข้างนอก กดครั้งเดียวกลับหน้าปกติ
   dots.onclick = () => { menu.hidden = !menu.hidden; };
   select.addEventListener('change', () => { menu.hidden = true; });
   close.addEventListener('click', () => { menu.hidden = true; });

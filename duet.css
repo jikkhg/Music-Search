@@ -36,3 +36,10 @@ html body #lyrics.lyrics-open.duet-editing #lines > button .lyric-word { color: 
 .duet-bar [data-brush="both"] { color: #ffd76a !important; }
 .duet-bar [data-brush][aria-pressed="true"] { box-shadow: inset 0 0 0 2px currentColor; }
 .duet-bar [data-act="done"] { background: #fff; color: #111; font-weight: 600; }
+
+/* จอมือถือ: ให้ปุ่มบนหัวครบทุกปุ่มไม่ล้นจอ */
+@media (max-width: 760px) {
+  html body #lyrics.lyrics-open { grid-template-columns: minmax(0, 1fr); }
+  html body #lyrics.lyrics-open header { gap: 8px; padding-inline: 14px; }
+  #lyrics header img { width: 44px; height: 44px; }
+}
