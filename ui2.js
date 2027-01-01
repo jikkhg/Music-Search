@@ -6,11 +6,30 @@
   const press = selector => document.querySelector(selector)?.click();
   const go = name => press(`.tabs [data-view="${name}"]`);
 
+  // รูปไอคอนแทนตัวอักษรสัญลักษณ์
+  const art = {
+    '☺': '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
+    '☰': '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/>',
+    '♫': '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+    '⛶': '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+    '▥': '<path d="M5 20V11M12 20V4M19 20v-6"/>',
+    '☻': '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-4 3-6 7-6s6 2 7 6M16 5a3 3 0 0 1 0 6M18 14c2 1 3 3 4 6"/>',
+    '▶': '<path d="M8 5v14l11-7z"/>',
+    '↺': '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+    '♡': '<path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>',
+    '◉': '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="12" r="3"/>',
+    '≡': '<path d="M4 6h12M4 12h12M4 18h8M20 8v10"/>',
+    '♪': '<circle cx="9" cy="17" r="3"/><path d="M12 17V4l6 3"/>',
+    '▦': '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
+    '◎': '<circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>'
+  };
+  const picture = icon => `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${art[icon]}</svg>`;
+
   function page(title, cls, rows) {
     const heading = Object.assign(make('h1', 'page-title'), { textContent: title });
     const list = make('ul', cls);
     for (const [icon, label, run, note, color] of rows) {
-      const button = make('button', '', `<span ${color ? `class="ui2-icon" style="background:${color}"` : ''}>${icon}</span><span>${label}${note ? `<small>${note}</small>` : ''}</span>`);
+      const button = make('button', '', `<span ${color ? `class="ui2-icon" style="background:${color}"` : ''}>${picture(icon)}</span><span>${label}${note ? `<small>${note}</small>` : ''}</span>`);
       button.type = 'button';
       button.onclick = run;
       list.append(make('li', ''));
@@ -29,11 +48,13 @@
       ['☺', 'บัญชี', () => press('#account'), 'เข้าสู่ระบบและจัดการบัญชี', '#0a84ff'],
       ['☰', 'หน้าตาแอป', () => press('#customize'), 'ปรับแต่งแถบข้าง', '#ff9f0a'],
       ['♫', 'นำเข้าเพลย์ลิสต์', () => importPlaylist(), 'เพิ่มเพลย์ลิสต์เข้าคลัง', '#ff375f'],
-      ['▥', 'สรุปการฟัง', () => go('replay'), 'ดูเพลงที่ฟังบ่อย', '#30b95a']])
+      ['⛶', 'โหมดเต็มจอ', () => toggleFullscreen(), fullscreenOn() ? 'เปิดอยู่ แตะเพื่อปิด' : 'ปิดอยู่ แตะเพื่อเปิด', '#5856d6'],
+      ['▥', 'สรุปการฟัง', () => go('replay'), 'ดูเพลงที่ฟังบ่อย', '#30b95a'],
+      ['☻', 'ปาร์ตี้', () => press('#partyLauncher'), 'ฟังเพลงพร้อมเพื่อน', '#af52de']])
   };
   window.addEventListener('click', e => {
     const name = e.target.closest?.('.mobile-nav [data-view]')?.dataset.view;
-    body.classList.remove('compact');
+    if (e.target.closest?.('.mobile-nav')) morph(false);
     if (!pages[name]) return;
     e.stopPropagation();
     setActiveView(name);
@@ -59,11 +80,26 @@
   const idle = Object.assign(make('button', 'ui2-idle'), { type: 'button', textContent: 'ยังไม่ได้เล่นเพลง', onclick: () => press('.mobile-nav [data-view="browse"]') });
   body.append(avatar, menu, idle);
 
-  let last = 0;
+  // แถบล่างยุบและกางแบบลื่น: ปุ่มไถลไปตำแหน่งใหม่แทนการกระโดด
+  let last = 0, timer;
+  function morph(compact) {
+    if (body.classList.contains('compact') === compact) return;
+    const buttons = [...document.querySelectorAll('.mobile-nav button')];
+    const before = buttons.map(b => b.getBoundingClientRect().left);
+    body.classList.add('morphing');
+    body.classList.toggle('compact', compact);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) buttons.forEach((b, i) => {
+      const dx = before[i] - b.getBoundingClientRect().left;
+      if (dx) b.animate([{ translate: `${dx}px 0` }, { translate: '0px 0' }], { duration: 480, easing: 'cubic-bezier(.3,1.35,.5,1)' });
+    });
+    clearTimeout(timer);
+    timer = setTimeout(() => body.classList.remove('morphing'), 550);
+  }
   addEventListener('scroll', () => {
     const y = scrollY;
-    if (Math.abs(y - last) < 12) return;
-    body.classList.toggle('compact', y > last && y > 80);
+    // ต้องเลื่อนเกินระยะหนึ่งก่อน แถบจะได้ไม่สลับไปมาถี่ ๆ
+    if (Math.abs(y - last) < 24) return;
+    morph(y > last && y > 80);
     last = y;
   }, { passive: true });
 
@@ -235,7 +271,8 @@
       filter.innerHTML = `<feImage href="${map(w, h, r)}" x="0" y="0" width="${w}" height="${h}" result="m"/><feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="b"/><feDisplacementMap in="b" in2="m" scale="44" xChannelSelector="R" yChannelSelector="G"/><feColorMatrix type="saturate" values="1.6"/>`;
       host.style.setProperty('--lg', `url(#${id})`);
     };
-    new ResizeObserver(update).observe(host);
+    let wait;
+    new ResizeObserver(() => { clearTimeout(wait); wait = setTimeout(update, 200); }).observe(host);
     update();
   }
   const own = el => () => [el.offsetWidth, el.offsetHeight, parseFloat(getComputedStyle(el).borderRadius) > 100 ? el.offsetHeight / 2 : parseFloat(getComputedStyle(el).borderRadius) || 0];
@@ -275,4 +312,79 @@
     menu.addEventListener('pointerup', end);
     menu.addEventListener('pointercancel', end);
   }
+})();
+
+// ปุ่มกลมลากได้แบบเยลลี่: พอง ตามนิ้ว ยืดตามทิศ แล้วเด้งกลับที่เดิม
+(() => {
+  // ปุ่มในหน้าเล่นเพลงมีเอฟเฟกต์นี้อยู่แล้ว จึงไม่ใส่ซ้ำ
+  const targets = '.ui2-avatar, .mobile-nav button[data-view="browse"], #player .ic, .lyrics header button, #queueClose';
+  const css = document.createElement('style');
+  css.textContent = `:is(${targets}) { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }`;
+  document.head.append(css);
+  let el = null, x = 0, y = 0, clicked = false, blocked = null;
+  const set = (name, value) => el.style.setProperty(name, value, 'important');
+  addEventListener('pointerdown', e => {
+    const found = e.target.closest?.(targets);
+    if (!found || e.button) return;
+    el = found; x = e.clientX; y = e.clientY; clicked = false;
+    el.setPointerCapture?.(e.pointerId);
+    set('scale', '1.25');
+    set('filter', 'brightness(1.12)');
+  }, true);
+  addEventListener('click', e => {
+    // ลากออกไปไกลแล้วปล่อย ไม่นับเป็นการกด
+    if (blocked?.contains(e.target)) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+    if (el && el.contains(e.target)) clicked = true;
+  }, true);
+  addEventListener('pointermove', e => {
+    if (!el) return;
+    const dx = e.clientX - x, dy = e.clientY - y;
+    // ยิ่งลากไกลยิ่งหน่วง ปุ่มจะไม่หลุดจากที่
+    set('translate', `${Math.tanh(dx / 90) * 34}px ${Math.tanh(dy / 90) * 34}px`);
+    const sx = Math.min(Math.abs(dx) / 500, .2), sy = Math.min(Math.abs(dy) / 500, .2);
+    set('scale', `${1.25 + sx - sy / 2} ${1.25 + sy - sx / 2}`);
+  });
+  const release = e => {
+    if (!el) return;
+    const target = el, from = { translate: el.style.translate || '0px', scale: el.style.scale || '1' };
+    for (const name of ['translate', 'scale', 'filter']) el.style.removeProperty(name);
+    target.animate([from, { translate: '0px', scale: '1' }], { duration: 520, easing: 'cubic-bezier(.3,2,.5,1)' });
+    const near = e.type === 'pointerup' && Math.hypot(e.clientX - x, e.clientY - y) < 70;
+    blocked = near ? null : target;
+    // ลากนิดเดียวแล้วปล่อยยังนับว่ากด
+    setTimeout(() => { blocked = null; if (near && !clicked) target.click(); if (el === target) el = null; }, 40);
+  };
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
+})();
+
+// โหมดเต็มจอแบบค้างไว้ ใช้ได้ทั้งมือถือและคอม
+function fullscreenOn() { try { return localStorage.getItem('music-fullscreen') === '1'; } catch { return false; } }
+function enterFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+}
+function toggleFullscreen() {
+  if (!document.documentElement.requestFullscreen) return toast('เครื่องนี้เปิดเต็มจอจากเว็บไม่ได้ ให้กดแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”');
+  const on = !fullscreenOn();
+  try { localStorage.setItem('music-fullscreen', on ? '1' : '0'); } catch {}
+  if (on) enterFullscreen();
+  else if (document.fullscreenElement) document.exitFullscreen();
+  toast(on ? 'เปิดโหมดเต็มจอแล้ว' : 'ปิดโหมดเต็มจอแล้ว');
+  labelFullscreen();
+  const note = [...document.querySelectorAll('.ui2-cards button')].find(b => b.textContent.includes('โหมดเต็มจอ'))?.querySelector('small');
+  if (note) note.textContent = on ? 'เปิดอยู่ แตะเพื่อปิด' : 'ปิดอยู่ แตะเพื่อเปิด';
+}
+function labelFullscreen() {
+  const button = document.querySelector('#ui2Full');
+  if (button) button.textContent = fullscreenOn() ? 'ออกจากเต็มจอ' : 'โหมดเต็มจอ';
+}
+(() => {
+  // ปุ่มในแถบข้างสำหรับคอมและแท็บเล็ต
+  const button = Object.assign(document.createElement('button'), { type: 'button', id: 'ui2Full', onclick: toggleFullscreen });
+  document.querySelector('#account')?.before(button);
+  labelFullscreen();
+  // เบราว์เซอร์ให้เข้าเต็มจอได้หลังผู้ใช้แตะเท่านั้น เปิดเว็บใหม่จึงกลับเข้าตอนแตะครั้งแรก
+  addEventListener('click', e => {
+    if (fullscreenOn() && !e.target.closest?.('.ui2-cards button, #ui2Full')) enterFullscreen();
+  }, true);
 })();

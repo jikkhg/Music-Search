@@ -72,3 +72,58 @@ html body.ui2 .ui2-menu, html body.ui2 #menu { border-radius: 30px; touch-action
 .ui2-menu button, #menu button { border-radius: 999px !important; transition: background .15s; }
 .ui2-menu button.lg-hot, #menu button.lg-hot { background: #8883 !important; }
 @media (prefers-reduced-transparency: reduce) { html body.ui2 .ui2-menu, html body.ui2 #menu, html body.ui2 #player, html body.ui2 .mobile-nav::before { background: Canvas !important; backdrop-filter: none !important; } }
+/* จัดปุ่มลอยไม่ให้ทับกันบนมือถือ (ปาร์ตี้ย้ายไปอยู่หน้าตั้งค่า) */
+@media (max-width: 760px) {
+  html body.ui2 #partyLauncher { display: none !important; }
+}
+/* เอาปุ่มปีใหม่ที่ลอยอยู่ออก */
+html body .ny-float { display: none !important; }
+/* หน้าศิลปิน: แถบข้างและช่องค้นหาใช้สีเดียวกับพื้นหลังของศิลปิน */
+@media (min-width: 761px) {
+  html body.artist-view .side, html body.artist-view .searchbox .search {
+    background: color-mix(in srgb, var(--artist-deep, #10141a) 80%, #fff 12%) !important; color: #fff; border-color: #ffffff1f !important; box-shadow: 0 10px 30px #0005, inset 0 1px #ffffff26 !important; }
+  html body.artist-view .side :is(.brand, .tabs button, #customize, #account) { color: #fff !important; }
+  html body.artist-view .side .nav-label { color: #fff9 !important; }
+  html body.artist-view .side .tabs button svg { stroke: currentColor !important; color: #fff; }
+  html body.artist-view .side .tabs button.on { background: #ffffff24 !important; }
+  html body.artist-view .searchbox .search :is(input, button) { color: #fff !important; }
+  html body.artist-view .searchbox .search input::placeholder { color: #fff9; }
+}
+/* การ์ดหน้าหลักใช้สีเดียวกับการ์ดในหน้าตั้งค่า */
+@media (max-width: 760px) {
+  html body.ui2:not(.artist-view) :is(.mobile-library-links, .music-section, .track-grid) { background: var(--ui2-card) !important; }
+  /* ชื่อเพลงยาวต้องไม่ล้นออกนอกแถบเล่นเพลง */
+  html body.ui2 #player .bar > .now { min-width: 0 !important; overflow: hidden !important; }
+  html body.ui2 #player .now p { max-width: 100%; overflow: hidden !important; }
+  html body.ui2.compact #player .bar > [data-player="next"] { display: none !important; }
+  html body.ui2.compact #player .now #nowMeta { display: none; }
+}
+@media (max-width: 360px) { html body.ui2.compact #player .bar > #miniCover { display: none !important; } }
+/* แอนิเมชันยุบและกางแถบล่าง */
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  html body.ui2 .mobile-nav::before { right: auto; width: calc(100% - 72px); transition: width .48s cubic-bezier(.3,1.25,.5,1); }
+  html body.ui2.compact .mobile-nav::before { width: 62px; }
+  html body.ui2 .mobile-nav button { transition: opacity .3s, scale .4s cubic-bezier(.34,1.56,.64,1), visibility .3s; }
+  html body.ui2.compact .mobile-nav button:not(.on, [data-view="browse"], [data-view="home"]), html body.ui2.compact .mobile-nav:has(.on:not([data-view="browse"], [data-view="home"])) button[data-view="home"] { opacity: 0; scale: .4; }
+  html body.ui2 :is(#player, .ui2-idle) { transition: left .48s cubic-bezier(.3,1.25,.5,1), right .48s cubic-bezier(.3,1.25,.5,1), bottom .48s cubic-bezier(.3,1.25,.5,1) !important; }
+}
+/* ระหว่างขยับใช้เบลอธรรมดา การหักเหจะไม่กระพริบ */
+@media (max-width: 760px) {
+  html body.ui2.morphing #player, html body.ui2.morphing .ui2-idle, html body.ui2.morphing .mobile-nav::before, html body.ui2.compact .mobile-nav::before { -webkit-backdrop-filter: var(--glass-fx) !important; backdrop-filter: var(--glass-fx) !important; }
+}
+/* หน้าศิลปินบนมือถือ: การ์ดต้องเข้ม ตัวหนังสือขาวจะได้อ่านออก */
+@media (max-width: 760px) {
+  html body.artist-view #results :is(.music-section, .track-grid, .latest .music-card) { background: #ffffff14 !important; color: #fff; }
+  html body.artist-view #results .music-section .track-grid { background: transparent !important; }
+  html body.artist-view #results :is(h2, .title, .music-card-title) { color: #fff !important; }
+  html body.artist-view #results :is(.meta, .music-card-meta) { color: #ffffffb0 !important; }
+}
+/* หน้าศิลปินบนคอม/แท็บเล็ต: ภาพปกต้องไม่ล้นมาทับแถบข้าง */
+@media (min-width: 761px) {
+  html body.artist-view .side { z-index: 15; }
+  /* แถบข้างเยื้องจากขอบจอ 15px เนื้อหาจึงต้องเว้นเพิ่มให้พ้น */
+  html body.artist-view .shell { margin-left: calc(var(--desktop-side, 228px) + 27px); overflow: clip; }
+}
+/* ปุ่มโหมดเต็มจอในแถบข้าง ใช้หน้าตาเดียวกับปุ่มข้าง ๆ */
+#ui2Full { flex: none; width: 100%; margin: 6px 0; padding: 10px; border: 0; border-radius: 14px; background: #8882; color: inherit; font: inherit; cursor: pointer; }
+html body.artist-view #ui2Full { color: #fff; }

@@ -444,22 +444,114 @@
     html body .mode-buttons .mode-dots{width:44px;height:44px;padding:0;font-size:1.3rem}`;
   document.head.append(css);
 })();
-// เด้งแบบสปริงสไตล์ iPhone: กดยุบ ปล่อยเด้งกลับ หน้าต่างและเมนูเด้งเข้า (แถวเพลงอยู่นิ่ง)
+// เด้งแบบกระจกเหลว iOS 27: กดแล้วพองออก ยืดตามนิ้ว ปล่อยแล้วเด้งดึ๋ง เมนูงอกจากปุ่ม (แถวเพลงอยู่นิ่ง)
 (() => {
-  const ios = CSS.supports('animation-timing-function', 'linear(0, 1)')
-    ? 'linear(0,.22 8%,.67 18%,1.01 29%,1.11 38%,1.09 46%,1.02 58%,.985 69%,.995 84%,1)'
-    : 'cubic-bezier(.34,1.56,.64,1)';
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const spring = CSS.supports('animation-timing-function', 'linear(0, 1)')
+    ? 'linear(0,.3 7%,.85 15%,1.18 23%,1.23 29%,1.1 37%,.94 47%,.93 53%,1.03 67%,1.01 80%,1)'
+    : 'cubic-bezier(.34,1.8,.64,1)';
+  let held = null, x = 0, y = 0;
+  const clamp = v => Math.max(-10, Math.min(10, v));
+  document.addEventListener('pointerdown', e => {
+    const el = e.target.closest('button');
+    if (still.matches || !el || el.matches('.track, .song *, #lines *, .sheet-grab, .mobile-nav button, #clip li button') || el.offsetWidth > 260) return;
+    held = el; x = e.clientX; y = e.clientY;
+    clearTimeout(el.settle);
+    el.style.transition = 'scale .22s cubic-bezier(.3,1.6,.6,1), translate .2s, filter .2s';
+    el.style.scale = el.offsetWidth < 70 ? '1.22' : '1.08';
+    el.style.filter = 'brightness(1.25) saturate(1.4)';
+  }, true);
+  document.addEventListener('pointermove', e => {
+    if (!held) return;
+    const dx = clamp((e.clientX - x) * .2), dy = clamp((e.clientY - y) * .2);
+    const base = held.offsetWidth < 70 ? 1.22 : 1.08;
+    held.style.translate = `${dx}px ${dy}px`;
+    held.style.scale = `${base + (Math.abs(dx) - Math.abs(dy)) * .012} ${base + (Math.abs(dy) - Math.abs(dx)) * .012}`;
+  });
+  const release = () => {
+    const el = held;
+    if (!el) return;
+    held = null;
+    el.style.transition = `scale .7s ${spring}, translate .7s ${spring}, filter .3s`;
+    el.style.scale = el.style.translate = el.style.filter = '';
+    el.settle = setTimeout(() => { el.style.transition = ''; }, 750);
+  };
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
+
   const css = document.createElement('style');
   css.textContent = `
     @media (prefers-reduced-motion:no-preference){
-      button:not(.track):not(.song *):not(#lines *){transition:scale .5s ${ios},background-color .2s}
-      button:not(.track):not(.song *):not(#lines *):active{scale:.9;transition-duration:.1s}
-      #menu:not([hidden]),#toast:not([hidden]),#suggest:not([hidden]),dialog[open],#lyrics .more>div:not([hidden]),.mode-buttons.open button:not(.mode-dots){animation:iosPop .6s ${ios} backwards}
-      #queuePanel:not([hidden]){animation:iosSide .7s ${ios}}
-      #player:not([hidden]),#expandedPlayer:not([hidden]):not(.closing){animation:iosUp .7s ${ios}}
-      @keyframes iosPop{from{opacity:0;scale:.6}}
-      @keyframes iosSide{from{translate:100% 0}}
-      @keyframes iosUp{from{translate:0 60%;opacity:0}}
+      #menu:not([hidden]),dialog[open],#suggest:not([hidden]),#toast:not([hidden]),#lyrics .more>div:not([hidden]),.mode-buttons.open button:not(.mode-dots){animation:glassMorph .7s ${spring} backwards}
+      #lyrics .more>div,.mode-buttons button{transform-origin:top right}
+      #queuePanel:not([hidden]){animation:glassSide .75s ${spring}}
+      #player:not([hidden]),#expandedPlayer:not([hidden]):not(.closing){animation:glassUp .75s ${spring}}
+      @keyframes glassMorph{from{opacity:0;scale:.3 .18;filter:blur(12px);border-radius:999px}}
+      @keyframes glassSide{from{translate:100% 0;scale:.85 1}}
+      @keyframes glassUp{from{opacity:0;translate:0 55%;scale:.9}}
     }`;
   document.head.append(css);
+})();
+
+// เลนส์กระจกเหลว: พองขึ้นตรงนิ้ว วิ่งตาม ยืดตามความเร็ว แล้วเด้งยุบหาย
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const lens = document.createElement('div');
+  lens.setAttribute('aria-hidden', 'true');
+  lens.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;border-radius:999px;visibility:hidden;' +
+    'background:linear-gradient(160deg,#ffffff40,#ffffff08 45%,#ffffff26);backdrop-filter:blur(1px) saturate(1.9) brightness(1.08);-webkit-backdrop-filter:blur(1px) saturate(1.9) brightness(1.08);' +
+    'box-shadow:inset 0 2px 2px #fff,inset 0 -2px 3px #fffc,inset 8px 0 14px -8px #8df,inset -8px 0 14px -8px #f9c,0 0 0 .5px #0003,0 10px 28px #0003';
+  // ปิดเลนส์กระจกที่โผล่ตรงนิ้ว (ไม่ใส่เข้าหน้าเว็บ ส่วนเอฟเฟกต์อื่นยังอยู่)
+  // ค่าแบบสปริง: ตำแหน่ง x, y และขนาด s
+  const now = { x: 0, y: 0, s: 0 }, speed = { x: 0, y: 0, s: 0 }, aim = { x: 0, y: 0, s: 0 };
+  let w = 0, h = 0, host = null, startX = 0, startY = 0, running = false;
+  function tick() {
+    for (const k of ['x', 'y', 's']) {
+      speed[k] = (speed[k] + (aim[k] - now[k]) * (k === 's' ? .2 : .25)) * (k === 's' ? .72 : .66);
+      now[k] += speed[k];
+    }
+    const sx = Math.min(.45, Math.abs(speed.x) / 45), sy = Math.min(.45, Math.abs(speed.y) / 45);
+    lens.style.width = w + 'px';
+    lens.style.height = h + 'px';
+    lens.style.transform = `translate(${now.x - w / 2}px,${now.y - h / 2}px) scale(${Math.max(0, now.s) * (1 + sx - sy * .5)},${Math.max(0, now.s) * (1 + sy - sx * .5)})`;
+    lens.style.opacity = Math.max(0, Math.min(1, now.s * 1.6));
+    running = host || Math.abs(now.s) > .02 || Math.abs(speed.s) > .02;
+    if (running) requestAnimationFrame(tick); else lens.style.visibility = 'hidden';
+  }
+  const areas = '#player .bar, .searchbox .search, .mobile-nav, .tabs button, .mode-buttons button, .expanded-controls button, .btn, .chip, input[type=range]';
+  document.addEventListener('pointerdown', e => {
+    const el = e.target.closest(areas);
+    if (!el) return;
+    host = el; startX = e.clientX; startY = e.clientY;
+    const r = el.getBoundingClientRect();
+    h = Math.max(44, Math.min(72, r.height * 1.25));
+    w = el.matches('input') ? h * 1.4 : Math.min(110, Math.max(h, r.width * 1.15));
+    now.x = aim.x = e.clientX; now.y = aim.y = e.clientY;
+    now.s = .4; aim.s = 1; speed.x = speed.y = speed.s = 0;
+    lens.style.visibility = 'visible';
+    if (!running) { running = true; requestAnimationFrame(tick); }
+  }, true);
+  const wide = () => host?.matches('#player .bar, .searchbox .search');
+  document.addEventListener('pointermove', e => {
+    if (!host) return;
+    aim.x = e.clientX; aim.y = e.clientY;
+    if (!wide()) return;
+    // แถบยาวยืดตามนิ้วแบบยาง
+    const dx = Math.tanh((e.clientX - startX) / 200), dy = Math.tanh((e.clientY - startY) / 80);
+    host.style.transition = 'scale .15s, translate .15s';
+    host.style.translate = `${dx * 14}px ${dy * 10}px`;
+    host.style.scale = `${1 + Math.abs(dx) * .05} ${1 - Math.abs(dx) * .05 + Math.abs(dy) * .08}`;
+  });
+  const release = () => {
+    if (!host) return;
+    if (wide()) {
+      const el = host;
+      el.style.transition = 'scale .6s cubic-bezier(.34,2,.5,1), translate .6s cubic-bezier(.34,2,.5,1)';
+      el.style.scale = el.style.translate = '';
+      setTimeout(() => { el.style.transition = ''; }, 650);
+    }
+    host = null; aim.s = 0;
+  };
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
 })();

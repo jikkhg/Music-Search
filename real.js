@@ -516,7 +516,7 @@ window.pickCredits = () => {
 };
 // นำเข้าเพลย์ลิสต์ YouTube จากลิงก์ (ปุ่มอยู่ในหน้าเพลย์ลิสต์)
 async function importPlaylist() {
-  const url = prompt('วางลิงก์เพลย์ลิสต์ YouTube หรือ YouTube Music (สาธารณะ/ไม่แสดงในรายการ)');
+  const url = await askPlaylistLink();
   if (!url) return;
   toast('กำลังนำเข้า…');
   try {
@@ -595,6 +595,11 @@ showLists = (index = null) => {
     .ios-row{display:flex;gap:12px;align-items:center;width:100%;padding:8px 12px;border:0;border-bottom:.5px solid #8884;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
     .ios-row img{width:48px;height:48px;border-radius:9px;object-fit:cover;flex:none}
     .ios-row span{min-width:0;flex:1}.ios-row b,.ios-row small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ios-row small{opacity:.6}
+    .party-host-list{display:grid;gap:8px;margin-top:12px;text-align:left}
+    .party-host-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:18px;background:color-mix(in srgb,CanvasText 7%,transparent)}
+    .party-host-row img{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:none}
+    .party-host-row div{min-width:0;flex:1}.party-host-row b,.party-host-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.party-host-row small{opacity:.62}
+    .party-code{margin:10px 0;font-size:2rem;letter-spacing:.18em;font-weight:900;color:#ff2d55}
     @media(max-width:760px){.ios-back{align-items:flex-end}.ios-sheet{border-radius:30px 30px 0 0;max-height:90dvh}}
     @media(prefers-reduced-motion:no-preference){.ios-sheet{animation:iosUp .45s cubic-bezier(.22,1,.36,1)}@keyframes iosUp{from{translate:0 60px;opacity:0}}}
     #toast{z-index:1200}`));
@@ -662,6 +667,7 @@ showLists = (index = null) => {
   const playBeforeSkip = playCurrent;
   playCurrent = async () => {
     await playBeforeSkip();
+    if (queue[current]?.videoId) sendPartyNowPlaying(queue[current]);
     if (hooked || !ytPlayer?.addEventListener) return;
     hooked = true;
     ytPlayer.addEventListener('onStateChange', e => { if (e.data === 1) failures = 0; });
@@ -674,39 +680,164 @@ showLists = (index = null) => {
   };
 
   // ---------- ปาร์ตี้ ----------
-  let timer, busy = false;
-  async function pull() {
-    if (busy) return;
+  let timer, busy = false, partySyncTimer = 0, partyHostList, partyPeer, partyCode, partyConnections = new Set(), partyRequests = new Map();
+  const partyAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const newPartyCode = () => Array.from({ length: 6 }, () => partyAlphabet[Math.floor(Math.random() * partyAlphabet.length)]).join('');
+  function loadPeer() {
+    if (window.Peer) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+      script.onload = resolve;
+      script.onerror = () => reject(new Error('โหลดระบบห้องปาร์ตี้ไม่ได้'));
+      document.head.append(script);
+    });
+  }
+  function partyRows() {
+    return [...partyRequests.values()]
+      .sort((a, b) => b.voters.size - a.voters.size)
+      .map(item => ({ ...item.song, votes: item.voters.size }));
+  }
+  function partySong(song) {
+    const copy = { ...song };
+    delete copy.__remote;
+    return copy;
+  }
+  function partyNowMessage(song, type = 'playing') {
+    return { type, song: partySong(song), position: Number(ytPlayer?.getCurrentTime?.() || 0), playing: ytPlayer?.getPlayerState?.() === 1, sentAt: Date.now() };
+  }
+  function sendPartyNowPlaying(song, sync = false) {
+    if (!song?.videoId) return;
+    const message = partyNowMessage(song, sync ? 'sync' : 'playing');
+    partyConnections.forEach(connection => { if (connection.open) connection.send(message); });
+  }
+  function sendPartyState() {
+    const message = { type: 'state', songs: partyRows() };
+    partyConnections.forEach(connection => { if (connection.open) connection.send(message); });
+    renderPartyHost(message.songs);
+  }
+  function receivePartyRequest(message) {
+    const song = message?.song;
+    if (!song?.videoId) return;
+    const videoId = String(song.videoId);
+    const guest = String(message.guest || 'guest').slice(0, 40);
+    let item = partyRequests.get(videoId);
+    if (!item) {
+      item = { song: { ...song, __remote: undefined }, voters: new Set() };
+      delete item.song.__remote;
+      partyRequests.set(videoId, item);
+    }
+    item.voters.add(guest);
+    sendPartyState();
+    toast(`${guest} ขอเพลง: ${item.song.title}`);
+  }
+  function attachPartyConnection(connection) {
+    partyConnections.add(connection);
+    connection.on('data', receivePartyRequest);
+    connection.on('close', () => partyConnections.delete(connection));
+    connection.on('open', () => {
+      connection.send({ type: 'state', songs: partyRows() });
+      if (queue[current]?.videoId) connection.send(partyNowMessage(queue[current]));
+    });
+  }
+  async function createPartyPeer() {
+    await loadPeer();
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const code = newPartyCode();
+      const peer = new Peer(code, { debug: 0 });
+      const opened = await new Promise(resolve => {
+        const done = value => { peer.off?.('error', failed); resolve(value); };
+        const failed = error => { if (error.type === 'unavailable-id') done(false); else done(false); };
+        peer.once('open', () => done(true));
+        peer.once('error', failed);
+      });
+      if (!opened) { peer.destroy(); continue; }
+      partyPeer = peer;
+      partyCode = code;
+      peer.on('connection', attachPartyConnection);
+      peer.on('error', error => { if (error.type !== 'peer-unavailable') toast('การเชื่อมต่อห้องมีปัญหา'); });
+      return code;
+    }
+    throw new Error('สร้างห้องไม่สำเร็จ');
+  }
+  function endParty() {
+    clearInterval(timer);
+    timer = 0;
+    clearInterval(partySyncTimer);
+    partySyncTimer = 0;
+    partyConnections.forEach(connection => connection.close());
+    partyConnections.clear();
+    partyPeer?.destroy();
+    partyPeer = null;
+    partyCode = '';
+    partyRequests.clear();
+  }
+  function renderPartyHost(songs = []) {
+    if (!partyHostList) return;
+    partyHostList.replaceChildren();
+    if (!songs.length) {
+      partyHostList.append(el('p', 'ยังไม่มีคนขอเพลง', 'margin:0;padding:12px;color:var(--muted);text-align:center'));
+      return;
+    }
+    songs.forEach(song => {
+      const img = el('img');
+      img.src = coverOf(song);
+      img.alt = '';
+      img.referrerPolicy = 'no-referrer';
+      const copy = el('div');
+      copy.append(el('b', song.title || 'ไม่ทราบชื่อเพลง'), el('small', `${song.artist || ''} · ${song.votes || 0} โหวต`));
+      const row = el('div');
+      row.className = 'party-host-row';
+      row.append(img, copy, btn('เลือกเล่น', () => selectPartySong(song.videoId)));
+      partyHostList.append(row);
+    });
+  }
+  function selectPartySong(videoId) {
+    const item = partyRequests.get(videoId);
+    if (!item) return toast('เพลงนี้ถูกเลือกไปแล้ว');
+    const song = { ...item.song, votes: item.voters.size };
+    partyRequests.delete(videoId);
+    sendPartyState();
     const ended = ytPlayer?.getPlayerState?.() === 0;
-    if (queue[current + 1]) { if (ended) step(1); return; }
-    busy = true;
-    try {
-      const { song } = await api('/api/party/next', 'POST', {});
-      if (song) {
-        const idle = !queue.length || ended || !ytPlayer;
-        queue.push(song);
-        if (idle) { current = queue.length - 1; playCurrent(); } else showNow();
-        toast(`เพลงจากเพื่อน: ${song.title}`);
-      }
-    } catch {}
-    busy = false;
+    const idle = !queue.length || ended || !ytPlayer;
+    if (idle) {
+      queue.push(song);
+      current = queue.length - 1;
+      playCurrent();
+    } else {
+      queue.splice(current + 1, 0, song);
+      showNow();
+    }
+    toast(`เลือกเพลงแล้ว: ${song.title}`);
   }
   async function party() {
-    const { box } = screen('ตู้เพลงปาร์ตี้');
-    let data;
-    try { data = await api('/api/party'); } catch (error) { return box.append(el('p', 'เปิดไม่ได้ ปิดเปิด server.py ใหม่ก่อน')); }
-    if (!data.url) return box.append(el('p', 'ให้เปิดหน้านี้บนเครื่องที่รัน server ผ่าน http://127.0.0.1:5000'));
+    const { box, close } = screen('ตู้เพลงปาร์ตี้', () => { clearInterval(timer); timer = 0; partyHostList = null; });
+    if (!partyPeer || partyPeer.destroyed) {
+      try { await createPartyPeer(); } catch { return box.append(el('p', 'สร้างห้องไม่ได้ ลองรีเฟรชเว็บอีกครั้ง')); }
+    }
+    const data = { code: partyCode, url: `${location.origin}/party?room=${partyCode}` };
     const qr = el('div', '', 'display:inline-block;background:#fff;padding:14px;border-radius:16px');
-    box.append(el('p', 'เพื่อนใน Wi-Fi เดียวกันสแกนเพื่อขอเพลงและโหวต (ต้องรันด้วย --lan)'), qr, el('p', data.url, 'font-weight:700'), btn('จบปาร์ตี้', () => { clearInterval(timer); timer = 0; toast('จบปาร์ตี้แล้ว'); }));
+    partyHostList = el('div');
+    partyHostList.className = 'party-host-list';
+    box.append(
+      el('p', 'ส่งรหัสหรือ QR ให้เพื่อนเข้าห้องจากเว็บได้เลย', 'margin:0 0 4px'),
+      el('div', data.code, 'party-code'),
+      qr,
+      el('p', data.url, 'font-weight:700;word-break:break-all'),
+      el('h3', 'คิวจากเพื่อน', 'margin:14px 0 0;text-align:left'),
+      partyHostList,
+      btn('คัดลอกลิงก์เข้าห้อง', async () => { try { await navigator.clipboard.writeText(data.url); toast('คัดลอกลิงก์แล้ว'); } catch { toast(data.url); } }),
+      btn('จบปาร์ตี้', () => { endParty(); close(); })
+    );
+    renderPartyHost(partyRows());
     const script = document.createElement('script');
     script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
     script.onload = () => new QRCode(qr, { text: data.url, width: 240, height: 240 });
     script.onerror = () => qr.remove();
     document.head.append(script);
-    if (!timer) {
-      queue.splice(current + 1); // ให้เพลงที่เพื่อนขอได้เล่นถัดไป
-      timer = setInterval(pull, 3000);
-    }
+    queue.splice(current + 1); // เจ้าภาพเลือกเพลงจากคิวเอง
+    clearInterval(partySyncTimer);
+    partySyncTimer = setInterval(() => { if (queue[current]?.videoId) sendPartyNowPlaying(queue[current], true); }, 5000);
   }
 
   // ---------- แคปซูลเวลา ----------
@@ -787,6 +918,8 @@ showLists = (index = null) => {
     document.querySelector('#pins').before(withIcon(Object.assign(el('button', text), { type: 'button', onclick: run }), icon));
     page.querySelector('div div').append(withIcon(btn(text, () => { page.querySelector('[data-do="close"]').click(); run(); }), icon));
   }
+  const mobileParty = withIcon(Object.assign(el('button', 'ปาร์ตี้'), { type: 'button', id: 'partyLauncher', onclick: party }), 'people');
+  document.body.append(mobileParty);
 })();
 // เมนูปีใหม่เป็นรายการแบบ iOS แถวละปุ่ม
 (() => {

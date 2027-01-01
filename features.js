@@ -285,7 +285,7 @@ function renderArtistPage(a) {
   }).join('');
   const related = (Array.isArray(a.related) ? a.related : []).map(r => `<button type="button" class="person" data-artist="${escapeHtml(r.name)}" data-artist-id="${escapeHtml(r.id)}"><img src="${escapeHtml(coverOf(r))}" alt="" referrerpolicy="no-referrer"><span>${escapeHtml(r.name)}</span></button>`).join('');
   results.innerHTML = `<header class="artist-hero"><img src="${escapeHtml(coverOf(a))}" alt="" crossorigin="anonymous" referrerpolicy="no-referrer">
-      <h1>${escapeHtml(a.name)}</h1><p>${a.subscribers ? `ผู้ติดตาม ${escapeHtml(a.subscribers)}` : ''}</p>
+      <h1>${escapeHtml(a.name)}</h1><p>${[a.listeners && `ผู้ฟังต่อเดือน ${escapeHtml(String(a.listeners).replace(/\s*monthly.*$/i, ''))}`, a.views && `ยอดฟัง ${escapeHtml(String(a.views).replace(/\s*views?$/i, ''))}`, a.subscribers && `ผู้ติดตาม ${escapeHtml(a.subscribers)}`].filter(Boolean).join(' · ')}</p>
       <div>${a.description ? '<button type="button" class="expanded-star" data-bio aria-label="เกี่ยวกับศิลปิน">i</button>' : ''}${songs.length ? '<button type="button" class="hero-go" data-top aria-label="เล่นเพลงยอดนิยม"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>' : ''}</div></header>
     <div class="artist-top">${latest ? `<section class="music-section latest"><h2>ล่าสุด</h2>${releaseCard(latest)}</section>` : ''}${trackGrid('เพลงยอดนิยม', songs)}</div>
     ${shelf('อัลบั้ม', albums.map(releaseCard).join(''))}
