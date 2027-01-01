@@ -47,7 +47,7 @@
   // เปลี่ยนบรรทัดแล้วบรรทัดถัดไปเด้งตามกันเป็นคลื่น
   new MutationObserver(() => {
     const on = lines.querySelector('[data-start].on');
-    if (!on || on === last || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!on || on === last || lines.closest('#lyrics').dataset.fx === 'apple' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     last = on;
     for (let line = on, i = 0; line && i < 7; line = line.nextElementSibling, i++) {
       line.animate([{ translate: '0 26px' }, { translate: '0 0' }],
