@@ -1,0 +1,74 @@
+/* UI ใหม่: กระจกใสบนพื้นม่วงเทา (โหลดเป็นไฟล์สุดท้าย) */
+:root { --ui2-bg: #dbdae8; --ui2-card: #ffffff99; --ui2-blue: #0a6cff; }
+@media (prefers-color-scheme: dark) { :root { --ui2-bg: #16151f; --ui2-card: #ffffff14; } }
+html body.ui2:not(.artist-view) { --accent: var(--ui2-blue); background: var(--ui2-bg); }
+.ui2-avatar, .ui2-menu, .ui2-idle { display: none; }
+.ui2-list, .ui2-cards { list-style: none; padding: 0; margin: 0; }
+.ui2-list button, .ui2-cards button, .ui2-menu button { display: flex; align-items: center; gap: 14px; width: 100%; border: 0; background: none; color: CanvasText; font: inherit; text-align: left; cursor: pointer; }
+.ui2-list button { padding: 14px 4px; border-bottom: 1px solid #8883; }
+.ui2-list button::after, .ui2-cards button::after { content: "›"; margin-left: auto; opacity: .35; font-size: 1.4rem; }
+.ui2-cards button { padding: 14px; margin-bottom: 10px; border-radius: 24px; background: var(--ui2-card); }
+.ui2-cards small { display: block; opacity: .6; }
+.ui2-icon { flex: none; width: 48px; height: 48px; border-radius: 13px; display: grid; place-items: center; color: #fff; font-size: 1.5rem; }
+.ui2-welcome { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; gap: 16px; padding: 18vh 24px 32px; color: #222;
+  background: radial-gradient(60% 40% at 0 45%, #a9c59a88, transparent), radial-gradient(70% 45% at 10% 100%, #a9a6f0aa, transparent), radial-gradient(60% 40% at 100% 10%, #d8c3d988, transparent), #fbfbfd; }
+.ui2-welcome h1 { margin: 0 0 24px; font-size: clamp(3.4rem, 17vw, 5rem); line-height: 1; font-weight: 800; color: #0006; }
+.ui2-welcome :is(input, button) { font: inherit; border: 0; border-radius: 999px; padding: 17px 22px; background: #fffc; color: #222; box-shadow: 0 6px 22px #0001, inset 0 1px 1px #fff; }
+.ui2-welcome p { margin: 0; font-size: .85rem; opacity: .6; }
+.ui2-welcome .start { margin-top: auto; }
+.ui2-welcome .skip { position: absolute; top: 20px; right: 20px; padding: 10px 18px; }
+@media (max-width: 760px) {
+  html body.ui2 .searchbox { display: none; }
+  html body.ui2:has(#results:is([data-view="browse"], [data-view="search"])) .searchbox { display: block; }
+  html body.ui2:not(.artist-view) .shell { padding-top: calc(66px + env(safe-area-inset-top, 0px)); padding-bottom: 180px; }
+  html body.ui2 .mobile-nav button.on, html body.ui2 .lens-copy { color: var(--ui2-blue); }
+  html body.ui2 .mobile-nav::before, html body.ui2 .mobile-nav button[data-view="browse"], html body.ui2 #player, html body.ui2 .ui2-idle, html body.ui2 .ui2-avatar, html body.ui2 .ui2-menu {
+    background: color-mix(in srgb, Canvas 72%, transparent) !important; box-shadow: 0 10px 28px #0002, inset 0 1px 1px #fff9, 0 0 0 .5px #8884 !important; }
+  html body.ui2 #player { transition: left .35s, right .35s, bottom .35s !important; }
+  html body.ui2:not(.artist-view) .ui2-avatar { display: grid; place-items: center; position: fixed; z-index: 20; top: calc(12px + env(safe-area-inset-top, 0px)); right: 16px; width: 46px; height: 46px; border: 0; border-radius: 50%; color: CanvasText; }
+  html body.ui2 .ui2-menu { display: block; position: fixed; z-index: 40; top: calc(12px + env(safe-area-inset-top, 0px)); right: 16px; width: 220px; padding: 8px; border-radius: 26px; transform-origin: top right; animation: ui2pop .35s cubic-bezier(.34,1.4,.64,1); }
+  html body.ui2 .ui2-menu[hidden] { display: none; }
+  .ui2-menu button { padding: 12px; }
+  .ui2-idle { position: fixed; z-index: 11; left: 12px; right: 12px; bottom: calc(78px + env(safe-area-inset-bottom)); height: 54px; border: 0; border-radius: 999px; color: CanvasText; font: inherit; font-weight: 600; transition: .35s; }
+  html body.ui2:has(#player[hidden]) .ui2-idle { display: block; }
+  /* ย่อแถบตอนเลื่อนลง */
+  html body.ui2.compact .mobile-nav::before { right: auto; width: 62px; }
+  html body.ui2.compact .mobile-nav button:not(.on, [data-view="browse"]) { visibility: hidden; }
+  html body.ui2.compact .mobile-nav:not(:has(.on:not([data-view="browse"]))) button[data-view="home"] { visibility: visible; }
+  html body.ui2.compact .mobile-nav button:not([data-view="browse"]):is(.on, [data-view="home"]) { position: absolute; left: 4px; top: 4px; width: 54px; }
+  html body.ui2.compact .mobile-nav:has(.on:not([data-view="browse"], [data-view="home"])) button[data-view="home"] { visibility: hidden; }
+  html body.ui2.compact .mobile-nav button[data-view="browse"] { margin-left: auto; }
+  html body.ui2.compact .tab-lens { visibility: hidden; }
+  html body.ui2.compact :is(#player, .ui2-idle) { left: 84px; right: 84px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+}
+@keyframes ui2pop { from { opacity: 0; scale: .2; } }
+@media (prefers-reduced-motion: reduce) { html body.ui2 :is(#player, .ui2-idle, .ui2-menu) { transition: none !important; animation: none; } }
+/* ปิดแอนิเมชันเปิดแบบเก่า ให้เหลือแบบพุ่งออกจากปุ่มแบบเดียว */
+@media (prefers-reduced-motion: no-preference) {
+  html body.ui2 :is(.ui2-menu, #menu, dialog, #suggest, #toast, #queuePanel, #lyrics) { animation: none !important; }
+}
+/* พื้นหลังเบลอตอนหน้าเล่นเพลงขยายออกมา */
+.ui2-veil { position: fixed; inset: 0; z-index: 24; pointer-events: none; opacity: 0; visibility: hidden; background: #0003; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); transition: opacity .35s, visibility .35s; }
+.ui2-veil.show { opacity: 1; visibility: visible; }
+html body.ui2 .shell { filter: none !important; transition: none !important; }
+html body.ui2 #expandedPlayer { animation: none !important; }
+/* เอาแถบหัว Music Search กับปุ่มจุดออก */
+@media (max-width: 760px) { html body.ui2 .side { display: none !important; } }
+/* แท็บเล็ต (จอสัมผัส): ปิดเอฟเฟกต์หนักที่ทำให้กระพริบ */
+@media (pointer: coarse) {
+  html body.ui2 .gl::after { display: none; }
+  html body.ui2 #expandedPlayer::before, html body.ui2 .lyrics.lyrics-open::before { animation: none !important; }
+  html body.ui2 :is(.music-card img, .station-card):hover { scale: none; }
+}
+/* Liquid glass: ใสขึ้น หักเหที่ขอบ และมีแสงริมกระจก */
+html body.ui2 .ui2-menu, html body.ui2 #menu, html body.ui2 .ui2-avatar, html body.ui2 .ui2-idle, html body.ui2 #player, html body.ui2 .mobile-nav::before, html body.ui2 .mobile-nav button[data-view="browse"] { --glass-fx: blur(6px) saturate(1.7); }
+@media (max-width: 760px) {
+  html body.ui2 .ui2-menu, html body.ui2 #menu, html body.ui2 .ui2-avatar, html body.ui2 .ui2-idle, html body.ui2 #player, html body.ui2 .mobile-nav::before, html body.ui2 .mobile-nav button[data-view="browse"] {
+    background: color-mix(in srgb, Canvas 34%, transparent) !important;
+    -webkit-backdrop-filter: var(--glass-fx); backdrop-filter: var(--lg, var(--glass-fx)) !important;
+    box-shadow: 0 12px 32px #0002, inset 1.5px 1.5px 1px #fffd, inset -1.5px -1.5px 1px #fffa, inset 0 0 18px #fff5, 0 0 0 .5px #8884 !important; }
+}
+html body.ui2 .ui2-menu, html body.ui2 #menu { border-radius: 30px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ui2-menu button, #menu button { border-radius: 999px !important; transition: background .15s; }
+.ui2-menu button.lg-hot, #menu button.lg-hot { background: #8883 !important; }
+@media (prefers-reduced-transparency: reduce) { html body.ui2 .ui2-menu, html body.ui2 #menu, html body.ui2 #player, html body.ui2 .mobile-nav::before { background: Canvas !important; backdrop-filter: none !important; } }
