@@ -1,0 +1,38 @@
+/* เนื้อเพลงแยกฝั่งคนร้อง */
+#lines > [data-who="a"] { --who: #7fd4ff; }
+#lines > [data-who="b"] { --who: #ff9ac4; }
+#lines > [data-who="both"] { --who: #ffd76a; }
+
+html body #lyrics.lyrics-open.duet #lines > :is(button, p) { display: block; width: 100%; }
+html body #lyrics.lyrics-open #lines > [data-who="a"] { width: 82%; margin-right: auto; text-align: left; transform-origin: left center; }
+html body #lyrics.lyrics-open #lines > [data-who="b"] { width: 82%; margin-left: auto; text-align: right; transform-origin: right center; }
+html body #lyrics.lyrics-open #lines > [data-who="both"] { width: 100%; text-align: center; transform-origin: center; }
+html body #lyrics.lyrics-open #lines > [data-backing] { font-size: clamp(1.2rem, 2.2vw, 2rem); font-weight: 600; }
+#lyrics #lines > [data-label]::before { content: attr(data-label); display: block; margin: 14px 0 2px; color: var(--who); font-size: .85rem; font-weight: 600; letter-spacing: .04em; text-shadow: none; }
+
+/* สีไล่ตามคำใช้สีของคนร้อง */
+html body #lyrics.lyrics-open:not([data-fx="karaoke"]) #lines > button[data-who].on .lyric-word { background-image: linear-gradient(90deg, var(--who) var(--word-progress, 0%), #ffffffb3 var(--word-progress, 0%)); }
+html body #lyrics.lyrics-open[data-fx="karaoke"] #lines > button[data-who] .lyric-word { background-image: linear-gradient(90deg, var(--who) var(--word-progress, 0%), #fff var(--word-progress, 0%)); }
+html body #lyrics.lyrics-open #lines > button[data-who].on .lyric-word.active { filter: drop-shadow(0 0 10px var(--who)); }
+html body #lyrics.lyrics-open[data-fx="karaoke"] #lines > button[data-who] { width: 100%; max-width: 1100px; margin-inline: 0; }
+
+#lyrics .duet-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; vertical-align: middle; }
+html body .lyrics header .duet-toggle[aria-pressed="true"] { background: #fff; color: #111; }
+
+/* โหมดแก้ไข: ทุกบรรทัดชัด แตะได้ */
+html body #lyrics.lyrics-open.duet-editing #lines > button { opacity: .75; filter: none; }
+html body #lyrics.lyrics-open.duet-editing #lines > button.on { opacity: 1; }
+html body #lyrics.lyrics-open.duet-editing #lines > [data-who] { color: var(--who); box-shadow: inset 0 -1px #ffffff22; }
+html body #lyrics.lyrics-open.duet-editing #lines > button .lyric-word { color: inherit !important; -webkit-text-fill-color: currentColor !important; background: none !important; filter: none !important; text-shadow: none !important; opacity: 1 !important; translate: none !important; scale: 1 !important; animation: none !important; }
+
+.duet-bar { position: absolute; z-index: 6; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); translate: -50% 0; width: min(440px, calc(100% - 24px)); padding: 14px; border-radius: 22px; background: #111c; -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); color: #fff; box-shadow: 0 20px 50px #0008; }
+.duet-bar[hidden] { display: none; }
+.duet-bar p { margin: 0 0 10px; font-size: .85rem; text-align: center; opacity: .7; }
+.duet-bar > div { display: flex; gap: 8px; margin-top: 8px; }
+.duet-bar button, .duet-bar input { flex: 1; min-width: 0; padding: 9px 8px; border: 0; border-radius: 999px; background: #ffffff1f; color: #fff; font: inherit; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.duet-bar input { text-align: center; border-radius: 12px; }
+.duet-bar [data-brush="a"] { color: #7fd4ff !important; }
+.duet-bar [data-brush="b"] { color: #ff9ac4 !important; }
+.duet-bar [data-brush="both"] { color: #ffd76a !important; }
+.duet-bar [data-brush][aria-pressed="true"] { box-shadow: inset 0 0 0 2px currentColor; }
+.duet-bar [data-act="done"] { background: #fff; color: #111; font-weight: 600; }
