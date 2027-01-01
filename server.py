@@ -132,7 +132,7 @@ def cover():
         return "", 502
 
 
-@app.get("/<any('favicon.ico', 'style.css', 'app.js', 'features.js', 'bg.jpg', 'library.css', 'library.js', 'motion.css', 'motion.js', 'phone.css', 'lyrics-full.css', 'lyrics-full.js', 'tabbar.css', 'tabbar.js', 'ios.css', 'real.css', 'reference.css', 'real.js', 'clip.js', 'ui2.css', 'ui2.js', 'duet.css', 'duet.js', 'glow.js', 'apple.js'):name>")
+@app.get("/<any('favicon.ico', 'style.css', 'app.js', 'features.js', 'bg.jpg', 'library.css', 'library.js', 'motion.css', 'motion.js', 'phone.css', 'lyrics-full.css', 'lyrics-full.js', 'tabbar.css', 'tabbar.js', 'ios.css', 'real.css', 'reference.css', 'real.js', 'clip.js', 'ui2.css', 'ui2.js', 'duet.css', 'duet.js', 'glow.js', 'apple.js', 'qq.js'):name>")
 def asset(name):
     return send_from_directory(BASE, name)
 

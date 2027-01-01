@@ -3,7 +3,7 @@
   const box = document.querySelector('#lyrics');
   const lines = document.querySelector('#lines');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const isApple = () => box.dataset.fx === 'apple';
+  const isApple = () => ['apple', 'qq'].includes(box.dataset.fx);
 
   // YouTube รายงานเวลาเป็นช่วงๆ จึงคำนวณเวลาระหว่างช่วงให้ต่อเนื่องทุกเฟรม
   let raw = -1, at = 0, last = 0;
@@ -24,7 +24,7 @@
     const rect = line.getBoundingClientRect();
     const shift = parseFloat(getComputedStyle(line).translate.split(' ')[1]) || 0;
     const before = lines.scrollTop;
-    lines.scrollTop += rect.top - shift + rect.height / 2 - view.top - view.height * .38;
+    lines.scrollTop += rect.top - shift + rect.height / 2 - view.top - view.height * (box.dataset.fx === 'qq' ? .5 : .38);
     const delta = lines.scrollTop - before;
     if (!delta || still.matches) return;
     const all = [...lines.querySelectorAll('[data-start]')];
@@ -32,7 +32,7 @@
     all.forEach((el, i) => {
       if (Math.abs(i - on) > 12) return;
       el.animate([{ translate: `0 ${delta}px` }, { translate: '0 0' }], {
-        duration: 900, delay: Math.min(Math.max(i - on + 1, 0), 7) * 45,
+        duration: 900, delay: box.dataset.fx === 'qq' ? 0 : Math.min(Math.max(i - on + 1, 0), 7) * 45,
         easing: 'cubic-bezier(.32,.08,.12,1)', fill: 'backwards', composite: 'add'
       });
     });
