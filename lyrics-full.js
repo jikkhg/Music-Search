@@ -86,3 +86,49 @@
     if (box.hidden && before) { select.value = box.dataset.fx = before; before = null; }
   }).observe(box, { attributes: true, attributeFilter: ['hidden'] });
 })();
+// กดรูปปกเพื่อปิดหน้าเนื้อเพลง แล้วรูปบินกลับไปที่ปกในแถบเล่นเพลง
+(() => {
+  const box = document.querySelector('#lyrics');
+  const art = box.querySelector('header img');
+  const expanded = document.querySelector('#expandedPlayer');
+  art.tabIndex = 0;
+  art.setAttribute('role', 'button');
+  art.setAttribute('aria-label', 'ปิดเนื้อเพลง');
+  art.style.cursor = 'pointer';
+  art.addEventListener('click', () => closeLyrics());
+  art.addEventListener('keydown', e => { if (e.key === 'Enter') closeLyrics(); });
+
+  // จำตำแหน่งปกเล็กไว้ เพราะบนมือถือแถบเล่นเพลงถูกซ่อนตอนเปิดเนื้อเพลง
+  let mini = null;
+  const readMini = () => {
+    const r = document.querySelector('#miniCover').getBoundingClientRect();
+    if (r.width) mini = r;
+    return mini;
+  };
+  window.addEventListener('click', readMini, true);
+
+  let wasClosing = false;
+  new MutationObserver(() => {
+    const closing = box.classList.contains('closing');
+    const started = closing && !wasClosing;
+    wasClosing = closing;
+    if (!started || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const from = art.getBoundingClientRect();
+    const to = expanded.hidden ? readMini() : document.querySelector('#expandedArt').getBoundingClientRect();
+    if (!from.width || !to?.width) return;
+    const ghost = art.cloneNode();
+    ghost.removeAttribute('role');
+    ghost.removeAttribute('tabindex');
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.style.cssText = `position:fixed;z-index:200;margin:0;pointer-events:none;object-fit:cover;left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px;max-width:none;max-height:none`;
+    document.body.append(ghost);
+    art.style.visibility = 'hidden';
+    ghost.animate([
+      { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`, borderRadius: getComputedStyle(art).borderRadius },
+      { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px`, borderRadius: '8px' }
+    ], { duration: 480, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }).onfinish = () => {
+      ghost.remove();
+      art.style.visibility = '';
+    };
+  }).observe(box, { attributes: true, attributeFilter: ['class'] });
+})();
