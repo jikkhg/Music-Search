@@ -1,0 +1,82 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1a1440"><title>ตู้เพลงปาร์ตี้</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;color:#fff;font-family:"IBM Plex Sans Thai Looped",system-ui,sans-serif;background:#1a1440}
+#bg{position:fixed;inset:-80px;z-index:-1;background:radial-gradient(circle at 15% 20%,#ff4d8d,transparent 45%),radial-gradient(circle at 90% 35%,#3ad7ff,transparent 45%),radial-gradient(circle at 40% 90%,#8b5cff,transparent 50%) #1a1440;background-size:cover;background-position:center}
+#art{position:fixed;inset:-80px;z-index:-1;background:center/cover;filter:blur(60px) saturate(180%);opacity:.6}
+main{width:min(100% - 24px,520px);margin:auto;padding:calc(16px + env(safe-area-inset-top)) 0 calc(32px + env(safe-area-inset-bottom));display:grid;gap:14px}
+section{min-width:0;padding:16px;border-radius:30px;background:linear-gradient(145deg,#ffffff30,#ffffff0d 45%,#ffffff1c);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid #ffffff38;box-shadow:inset 1px 1.5px 0 #ffffff73,inset -1px -1px 0 #ffffff26,0 18px 40px #0a052855}
+h1{margin:6px 4px 0;font-size:2rem}h2{margin:0 0 10px;font-size:1.05rem}p{margin:6px 0}small{opacity:.75}
+.screen{aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#0006;pointer-events:none}.screen iframe{width:100%;height:100%;border:0}
+button{border:1px solid #ffffff55;border-radius:999px;padding:11px 18px;color:#fff;font:600 .9rem inherit;font-family:inherit;background:#ffffff26;box-shadow:inset 0 1px #ffffff80;cursor:pointer;transition:transform .15s}
+button:active{transform:scale(.95)}button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.main{width:100%;background:#fff;color:#241a5c}
+form{display:flex;gap:8px}input[type=search],input[type=text]{flex:1;min-width:0;border:1px solid #ffffff40;border-radius:999px;padding:12px 18px;background:#00000030;color:#fff;font:inherit;font-size:16px}::placeholder{color:#ffffffa0}
+label{display:block;margin-top:12px;font-size:.82rem}input[type=range]{width:100%;accent-color:#fff}
+.row{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px;border-radius:20px;background:#ffffff17}.row img{width:48px;height:48px;border-radius:13px;object-fit:cover}.row div{flex:1;min-width:0}.row b,.row small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style></head><body><div id="bg"></div><div id="art"></div><main>
+<h1>ตู้เพลงปาร์ตี้</h1>
+<section id="join"><h2>เข้าห้อง</h2><form id="joinForm"><input id="code" type="text" maxlength="6" placeholder="รหัส 6 หลัก" autocomplete="off"><button>เข้าห้อง</button></form></section>
+<section class="in" hidden><div class="screen"><div id="yt"></div></div><h2 id="title" style="margin:12px 0 2px">รอเจ้าภาพเลือกเพลง</h2><small id="artist"></small><p><small id="status">กำลังเชื่อมต่อ…</small></p><button id="listen" class="main">เปิดเสียงเครื่องนี้</button>
+<label>ปรับจังหวะเครื่องนี้ <output id="trimOut">0</output> มิลลิวินาที<input id="trim" type="range" min="-1000" max="1000" step="50" value="0"></label><small>ถ้าเสียงมาช้ากว่าเครื่องอื่น (เช่นลำโพงบลูทูธ) ให้เลื่อนไปทางขวา</small></section>
+<section class="in" hidden><h2>ขอเพลง</h2><form id="search"><input id="q" type="search" placeholder="ชื่อเพลงหรือศิลปิน" required><button>ค้นหา</button></form><div id="found"></div></section>
+<section class="in" hidden><h2>คิวปาร์ตี้</h2><div id="queue"><small>ยังไม่มีคนขอเพลง</small></div></section>
+</main>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+let guest;try{guest=localStorage.guest||=String(Math.random()).slice(2,8)}catch{guest=String(Math.random()).slice(2,8)}
+let room='',link,peer,retry,player,ready=false,on=false,state=null,loaded='';
+let offset=null,pings=[],drifts=[],hold=0,lead=.25,sought=false,trim=0;
+
+// ---------- นาฬิกา: เทียบเวลากับเจ้าภาพ เลือกรอบที่ไป-กลับเร็วที่สุด ----------
+const ping=()=>link?.open&&link.send({type:'ping',t0:Date.now()});
+function pong(m){const t1=Date.now();pings.push({rtt:t1-m.t0,off:m.th-(m.t0+t1)/2});pings=pings.slice(-12);offset=pings.reduce((a,b)=>b.rtt<a.rtt?b:a).off}
+setInterval(ping,3000);
+
+// ---------- การเชื่อมต่อ ----------
+function connect(){clearTimeout(retry);retry=0;peer?.destroy();pings=[];offset=null;
+ if(!window.Peer)return $('#status').textContent='โหลดระบบห้องไม่ได้ ลองรีเฟรช';
+ const p=peer=new Peer();
+ const again=()=>{if(p!==peer||retry)return;$('#status').textContent='หลุดจากเจ้าภาพ กำลังต่อใหม่…';retry=setTimeout(connect,2000)};
+ p.on('error',again);p.on('disconnected',again);
+ p.on('open',()=>{link=p.connect(room,{reliable:true});
+  link.on('open',()=>{$('#status').textContent='เชื่อมต่อแล้ว';for(let i=0;i<5;i++)setTimeout(ping,i*200)});
+  link.on('close',again);link.on('error',again);
+  link.on('data',m=>{if(m.type==='pong')pong(m);else if(m.type==='state')list($('#queue'),m.songs,s=>'โหวต '+(s.votes||0));else if(m.song){state=m;show(m.song)}})})}
+
+function show(s){if($('#title').textContent===s.title)return;$('#title').textContent=s.title||'';$('#artist').textContent=s.artist||'';if(s.thumbnail)$('#art').style.backgroundImage=`url("${encodeURI(s.thumbnail)}")`}
+function list(box,songs,label){box.replaceChildren(...songs.map(s=>{const row=document.createElement('div'),img=new Image(),text=document.createElement('div'),b=document.createElement('button');row.className='row';img.referrerPolicy='no-referrer';img.src=s.thumbnail||'';img.alt='';
+ text.append(Object.assign(document.createElement('b'),{textContent:s.title}),Object.assign(document.createElement('small'),{textContent:s.artist||''}));
+ b.textContent=label(s);b.onclick=()=>{if(!link?.open)return $('#status').textContent='ยังไม่เชื่อมต่อ ลองอีกครั้ง';link.send({type:'request',guest,song:s});b.textContent='ส่งแล้ว'};row.append(img,text,b);return row}));
+ if(!songs.length)box.innerHTML='<p><small>ยังไม่มีเพลง</small></p>'}
+
+// ---------- ซิงก์เสียง: แก้เฉพาะตอนเพี้ยนจริง ไม่ seek ถี่จนสะดุด ----------
+function tick(){if(!on||!ready||!state||offset===null)return;
+ const playing=state.playing,now=Date.now(),id=state.song.videoId;
+ const target=Math.max(0,state.position+(playing?(now+offset-state.at)/1000:0)+trim/1000);
+ if(loaded!==id){loaded=id;drifts=[];sought=false;hold=now+3000;player[playing?'loadVideoById':'cueVideoById']({videoId:id,startSeconds:target+(playing?lead:0)});return}
+ const s=player.getPlayerState();
+ if(!playing){if(s===1)player.pauseVideo();return}
+ if(s!==1&&s!==3){if(now>hold){player.playVideo();hold=now+1500}return}
+ if(s!==1||now<hold)return;
+ drifts.push(player.getCurrentTime()-target);if(drifts.length<4)return;
+ const d=[...drifts].sort((a,b)=>a-b)[2];drifts=[];
+ $('#status').textContent=Math.abs(d)<.35?'เสียงตรงกับเจ้าภาพ':'กำลังปรับให้ตรง…';
+ if(Math.abs(d)<.35){sought=false;return}
+ if(sought)lead=Math.min(2,Math.max(0,lead-d*.6));
+ sought=true;hold=now+5000;player.seekTo(target+lead,true)}
+setInterval(tick,400);
+
+window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{playerVars:{playsinline:1,controls:0,rel:0,disablekb:1},events:{onReady:()=>ready=true,onError:()=>$('#status').textContent='เพลงนี้เล่นบนเว็บไม่ได้'}})};
+document.head.append(Object.assign(document.createElement('script'),{src:'https://www.youtube.com/iframe_api'}));
+$('#listen').onclick=()=>{if(!ready)return $('#status').textContent='ตัวเล่นยังโหลดไม่เสร็จ แตะอีกครั้ง';on=!on;$('#listen').textContent=on?'ปิดเสียงเครื่องนี้':'เปิดเสียงเครื่องนี้';if(on){loaded='';player.unMute();player.playVideo();tick()}else player.pauseVideo()};
+$('#trim').oninput=e=>{trim=+e.target.value;$('#trimOut').textContent=trim;hold=0;drifts=[];sought=false};
+$('#search').onsubmit=async e=>{e.preventDefault();const q=encodeURIComponent($('#q').value.trim());$('#found').textContent='กำลังค้นหา…';
+ for(const base of['','https://music-search-roan.vercel.app'])try{const r=await fetch(base+'/api/search?q='+q),d=await r.json();if(r.ok)return list($('#found'),d.songs,()=>'ขอเพลง')}catch{}
+ $('#found').textContent='ค้นหาไม่สำเร็จ ลองใหม่อีกครั้ง'};
+function enter(v){room=v.toUpperCase().replace(/[^A-Z0-9]/g,'');if(room.length!==6)return $('#code').focus();history.replaceState(null,'','?room='+room);$('#join').hidden=true;document.querySelectorAll('.in').forEach(x=>x.hidden=false);connect()}
+$('#joinForm').onsubmit=e=>{e.preventDefault();enter($('#code').value)};
+enter(new URLSearchParams(location.search).get('room')||'');
+</script></body></html>

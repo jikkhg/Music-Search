@@ -667,10 +667,12 @@ showLists = (index = null) => {
   const playBeforeSkip = playCurrent;
   playCurrent = async () => {
     await playBeforeSkip();
-    if (queue[current]?.videoId) sendPartyNowPlaying(queue[current]);
     if (hooked || !ytPlayer?.addEventListener) return;
     hooked = true;
-    ytPlayer.addEventListener('onStateChange', e => { if (e.data === 1) failures = 0; });
+    ytPlayer.addEventListener('onStateChange', e => {
+      if (e.data === 1) failures = 0;
+      if ((e.data === 1 || e.data === 2) && queue[current]) sendPartyNowPlaying(queue[current]); // แจ้งเพื่อนทันทีตอนเล่น/หยุด
+    });
     ytPlayer.addEventListener('onError', e => {
       if (gaming || ![100, 101, 150].includes(Number(e.data)) || !queue[current]) return;
       blocked.add(queue[current].videoId);
@@ -704,7 +706,7 @@ showLists = (index = null) => {
     return copy;
   }
   function partyNowMessage(song, type = 'playing') {
-    return { type, song: partySong(song), position: Number(ytPlayer?.getCurrentTime?.() || 0), playing: ytPlayer?.getPlayerState?.() === 1, sentAt: Date.now() };
+    return { type, song: partySong(song), position: Number(ytPlayer?.getCurrentTime?.() || 0), playing: [1, 3].includes(ytPlayer?.getPlayerState?.()), at: Date.now() };
   }
   function sendPartyNowPlaying(song, sync = false) {
     if (!song?.videoId) return;
@@ -733,7 +735,9 @@ showLists = (index = null) => {
   }
   function attachPartyConnection(connection) {
     partyConnections.add(connection);
-    connection.on('data', receivePartyRequest);
+    connection.on('data', message => message?.type === 'ping'
+      ? connection.send({ type: 'pong', t0: message.t0, th: Date.now() })
+      : receivePartyRequest(message));
     connection.on('close', () => partyConnections.delete(connection));
     connection.on('open', () => {
       connection.send({ type: 'state', songs: partyRows() });
@@ -811,7 +815,8 @@ showLists = (index = null) => {
     toast(`เลือกเพลงแล้ว: ${song.title}`);
   }
   async function party() {
-    const { box, close } = screen('ตู้เพลงปาร์ตี้', () => { clearInterval(timer); timer = 0; partyHostList = null; });
+    const { box, close, layer } = screen('ตู้เพลงปาร์ตี้', () => { clearInterval(timer); timer = 0; partyHostList = null; });
+    layer.classList.add('lg'); // หน้าเจ้าภาพแบบ liquid glass
     if (!partyPeer || partyPeer.destroyed) {
       try { await createPartyPeer(); } catch { return box.append(el('p', 'สร้างห้องไม่ได้ ลองรีเฟรชเว็บอีกครั้ง')); }
     }
@@ -837,7 +842,7 @@ showLists = (index = null) => {
     document.head.append(script);
     queue.splice(current + 1); // เจ้าภาพเลือกเพลงจากคิวเอง
     clearInterval(partySyncTimer);
-    partySyncTimer = setInterval(() => { if (queue[current]?.videoId) sendPartyNowPlaying(queue[current], true); }, 5000);
+    partySyncTimer = setInterval(() => { if (queue[current]?.videoId) sendPartyNowPlaying(queue[current], true); }, 2000);
   }
 
   // ---------- แคปซูลเวลา ----------
