@@ -204,12 +204,20 @@
   const panel = document.querySelector('#expandedPlayer');
   const veil = Object.assign(document.createElement('div'), { className: 'ui2-veil' });
   document.body.append(veil);
+  // บนมือถือ แถบเล่นเพลงถูกซ่อนตอนหน้าเล่นเพลงเปิด จึงจำตำแหน่งปกเล็กไว้ก่อนถูกซ่อน
+  let mini = null;
+  const readMini = () => {
+    const r = document.querySelector('#miniCover').getBoundingClientRect();
+    if (r.width) mini = r;
+    return mini;
+  };
+  window.addEventListener('click', readMini, true);
   zoom = closing => {
     stopZoom();
     veil.classList.toggle('show', !closing);
     if (still()) return;
-    const from = document.querySelector('#miniCover').getBoundingClientRect(), box = panel.getBoundingClientRect();
-    if (!from.width || !box.width) return;
+    const from = readMini(), box = panel.getBoundingClientRect();
+    if (!from || !box.width) return;
     const origin = `${from.left + from.width / 2 - box.left}px ${from.top + from.height / 2 - box.top}px`;
     const small = { transformOrigin: origin, scale: String(Math.max(.08, from.width / box.width)), opacity: 0 };
     const full = { transformOrigin: origin, scale: '1', opacity: 1 };
