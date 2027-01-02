@@ -459,11 +459,18 @@ OPEN_AT = 1798995600
 
 @app.before_request
 def lock_until_launch():
-    key = os.getenv("PREVIEW_KEY")  # ตั้งค่านี้ถ้าเจ้าของอยากเข้าก่อน: /?preview=รหัส
-    if key and request.args.get("preview") == key:
-        session["preview"] = True
-    if time.time() < OPEN_AT and request.path in ("/", "/party") and not session.get("preview"):
-        return redirect("/start")
+    if time.time() >= OPEN_AT or request.path not in ("/", "/party"):
+        return None
+    key = os.getenv("PREVIEW_KEY", "")  # รหัสแอดมิน ตั้งใน Vercel
+    if key:
+        token = hashlib.sha256(key.encode()).hexdigest()
+        if request.args.get("preview") == key:
+            response = redirect(request.path + (f"?room={clean_room_code(request.args.get('room'))}" if request.args.get("room") else ""))
+            response.set_cookie("preview", token, max_age=7 * 86400, httponly=True, samesite="Lax", secure=request.is_secure)
+            return response
+        if request.cookies.get("preview") == token:
+            return None
+    return redirect("/start")
 
 
 @app.get("/start")
