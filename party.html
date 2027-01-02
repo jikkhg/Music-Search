@@ -82,7 +82,7 @@ setInterval(tick,400);
 let lyrId='',lines=[],active=null;
 async function loadLyrics(){const song=state?.song,box=$('#lines');if(!song){box.innerHTML='<p class="now">รอเจ้าภาพเลือกเพลง</p>';return}
  if(lyrId===song.videoId)return;const id=lyrId=song.videoId;lines=[];active=null;$('#lyrTitle').textContent=song.title||'';box.innerHTML='<p class="now">กำลังค้นหาเนื้อเพลง…</p>';
- try{const r=await fetch('/api/lyrics?'+new URLSearchParams({artist:song.artist||'',song:song.title||'',word:'true'})),d=await r.json();if(!r.ok)throw 0;if(id!==lyrId)return;
+ try{const r=await fetch('/api/lyrics?'+new URLSearchParams({artist:song.artist||'',song:song.title||'',word:'true'})),j=await r.json(),d=j.data||j;if(!r.ok)throw 0;if(id!==lyrId)return;
   const timed=d.timed_lyrics||[],plain=(d.lyrics||'').split('\n').filter(Boolean);box.replaceChildren();
   lines=timed.map(l=>{const p=document.createElement('p'),words=(l.words||[]).map(w=>{const e=document.createElement('span');e.textContent=w.text??w.word??'';e.start=+(w.start??w.start_time??0);return e});
    words.length?p.append(...words):p.textContent=l.text||l.content||'';box.append(p);return{p,words,start:+(l.start_time??l.start??0)}});
