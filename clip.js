@@ -445,40 +445,29 @@
     html body .mode-buttons .mode-dots{width:44px;height:44px;padding:0;font-size:1.3rem}`;
   document.head.append(css);
 })();
-// เด้งแบบกระจกเหลว iOS 27: กดแล้วพองออก ยืดตามนิ้ว ปล่อยแล้วเด้งดึ๋ง เมนูงอกจากปุ่ม (แถวเพลงอยู่นิ่ง)
+// กดปุ่มแล้วพองนิดเดียว ปล่อยแล้วเด้งกลับ (เอฟเฟกต์เดียวทั้งเว็บ ปุ่มไม่เลื่อนตามเมาส์)
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const spring = CSS.supports('animation-timing-function', 'linear(0, 1)')
     ? 'linear(0,.3 7%,.85 15%,1.18 23%,1.23 29%,1.1 37%,.94 47%,.93 53%,1.03 67%,1.01 80%,1)'
     : 'cubic-bezier(.34,1.8,.64,1)';
-  let held = null, x = 0, y = 0;
-  const clamp = v => Math.max(-10, Math.min(10, v));
+  const release = () => {
+    document.querySelectorAll('button[data-pressed]').forEach(el => {
+      delete el.dataset.pressed;
+      el.animate([{ scale: '1.08' }, { scale: '1' }], { duration: 450, easing: spring });
+      el.style.scale = '';
+    });
+  };
   document.addEventListener('pointerdown', e => {
     const el = e.target.closest('button');
-    if (still.matches || !el || el.matches('.track, .song *, #lines *, .sheet-grab, .mobile-nav button, #clip li button') || el.offsetWidth > 260) return;
-    held = el; x = e.clientX; y = e.clientY;
-    clearTimeout(el.settle);
-    el.style.transition = 'scale .22s cubic-bezier(.3,1.6,.6,1), translate .2s, filter .2s';
-    el.style.scale = el.offsetWidth < 70 ? '1.22' : '1.08';
-    el.style.filter = 'brightness(1.25) saturate(1.4)';
+    if (still.matches || e.button || !el || el.matches('.track, .song *, #lines *, .sheet-grab, .mobile-nav button, #clip li button') || el.offsetWidth > 260) return;
+    el.dataset.pressed = '';
+    el.style.scale = '1.08';
   }, true);
-  document.addEventListener('pointermove', e => {
-    if (!held) return;
-    const dx = clamp((e.clientX - x) * .2), dy = clamp((e.clientY - y) * .2);
-    const base = held.offsetWidth < 70 ? 1.22 : 1.08;
-    held.style.translate = `${dx}px ${dy}px`;
-    held.style.scale = `${base + (Math.abs(dx) - Math.abs(dy)) * .012} ${base + (Math.abs(dy) - Math.abs(dx)) * .012}`;
-  });
-  const release = () => {
-    const el = held;
-    if (!el) return;
-    held = null;
-    el.style.transition = `scale .7s ${spring}, translate .7s ${spring}, filter .3s`;
-    el.style.scale = el.style.translate = el.style.filter = '';
-    el.settle = setTimeout(() => { el.style.transition = ''; }, 750);
-  };
-  addEventListener('pointerup', release);
-  addEventListener('pointercancel', release);
+  // ดักทุกทางที่นิ้วหรือเมาส์จะหลุด ปุ่มจะได้ไม่ค้าง
+  for (const type of ['pointerup', 'pointercancel']) addEventListener(type, release, true);
+  addEventListener('blur', release);
+  addEventListener('pointermove', e => { if (!e.buttons) release(); });
 
   const css = document.createElement('style');
   css.textContent = `

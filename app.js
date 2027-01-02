@@ -836,34 +836,6 @@ if (window.chrome) {
   document.documentElement.classList.add('refract');
 }
 
-// ปุ่มยืดหยุ่น: กดค้างแล้วพอง ลากแล้วยืดตามนิ้ว ปล่อยแล้วเด้ง
-const JELLY = '.expanded-close, .expanded-star, .expanded-control, .expanded-play, .ic, .search button, .dots, .chip, .toolbar .btn, .hero-go';
-document.addEventListener('pointerdown', event => {
-  const el = event.target.closest(JELLY);
-  if (!el || event.button !== 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const { clientX: x0, clientY: y0, pointerId } = event;
-  el.classList.add('jelly-down');
-  el.style.scale = '1.3';
-  const move = e => {
-    if (e.pointerId !== pointerId) return;
-    // แรงต้าน: ยิ่งลากไกล ยิ่งขยับเพิ่มน้อยลง
-    const dx = Math.tanh((e.clientX - x0) / 120), dy = Math.tanh((e.clientY - y0) / 120);
-    el.style.translate = `${dx * 18}px ${dy * 18}px`;
-    el.style.scale = `${1.3 + Math.abs(dx) * .3 - Math.abs(dy) * .12} ${1.3 + Math.abs(dy) * .3 - Math.abs(dx) * .12}`;
-  };
-  const up = e => {
-    if (e.pointerId !== pointerId) return;
-    el.classList.remove('jelly-down');
-    el.style.scale = el.style.translate = '';
-    removeEventListener('pointermove', move);
-    removeEventListener('pointerup', up);
-    removeEventListener('pointercancel', up);
-  };
-  addEventListener('pointermove', move);
-  addEventListener('pointerup', up);
-  addEventListener('pointercancel', up);
-});
-
 // ตัวเลื่อนกระจก: เติมสีตามตำแหน่ง และยืดตามความเร็วตอนลาก
 const sliders = [...document.querySelectorAll('input[type="range"]')];
 const paintSlider = el => el.style.setProperty('--p', (el.value - el.min) / (el.max - el.min));
