@@ -1,28 +1,37 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1a1440"><title>ตู้เพลงปาร์ตี้</title>
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000"><title>ตู้เพลงปาร์ตี้</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;min-height:100dvh;color:#fff;font-family:"IBM Plex Sans Thai Looped",system-ui,sans-serif;background:#1a1440}
-#bg{position:fixed;inset:-80px;z-index:-1;background:radial-gradient(circle at 15% 20%,#ff4d8d,transparent 45%),radial-gradient(circle at 90% 35%,#3ad7ff,transparent 45%),radial-gradient(circle at 40% 90%,#8b5cff,transparent 50%) #1a1440;background-size:cover;background-position:center}
-#art{position:fixed;inset:-80px;z-index:-1;background:center/cover;filter:blur(60px) saturate(180%);opacity:.6}
-main{width:min(100% - 24px,520px);margin:auto;padding:calc(16px + env(safe-area-inset-top)) 0 calc(32px + env(safe-area-inset-bottom));display:grid;gap:14px}
-section{min-width:0;padding:16px;border-radius:30px;background:linear-gradient(145deg,#ffffff30,#ffffff0d 45%,#ffffff1c);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid #ffffff38;box-shadow:inset 1px 1.5px 0 #ffffff73,inset -1px -1px 0 #ffffff26,0 18px 40px #0a052855}
-h1{margin:6px 4px 0;font-size:2rem}h2{margin:0 0 10px;font-size:1.05rem}p{margin:6px 0}small{opacity:.75}
-.screen{aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#0006;pointer-events:none}.screen iframe{width:100%;height:100%;border:0}
-button{border:1px solid #ffffff55;border-radius:999px;padding:11px 18px;color:#fff;font:600 .9rem inherit;font-family:inherit;background:#ffffff26;box-shadow:inset 0 1px #ffffff80;cursor:pointer;transition:transform .15s}
-button:active{transform:scale(.95)}button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.main{width:100%;background:#fff;color:#241a5c}
-form{display:flex;gap:8px}input[type=search],input[type=text]{flex:1;min-width:0;border:1px solid #ffffff40;border-radius:999px;padding:12px 18px;background:#00000030;color:#fff;font:inherit;font-size:16px}::placeholder{color:#ffffffa0}
-label{display:block;margin-top:12px;font-size:.82rem}input[type=range]{width:100%;accent-color:#fff}
-.row{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px;border-radius:20px;background:#ffffff17}.row img{width:48px;height:48px;border-radius:13px;object-fit:cover}.row div{flex:1;min-width:0}.row b,.row small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-</style></head><body><div id="bg"></div><div id="art"></div><main>
-<h1>ตู้เพลงปาร์ตี้</h1>
+:root{--bg:#000;--fg:#fff}:root[data-theme=light]{--bg:#fff;--fg:#000}
+body{transition:background .4s,color .4s;margin:0;min-height:100dvh;color:var(--fg);font-family:"IBM Plex Sans Thai Looped",system-ui,sans-serif;background:var(--bg)}
+#art{position:fixed;inset:-80px;z-index:-1;background:center/cover;filter:blur(70px) grayscale(1);opacity:.22;transition:background-image .8s}
+main{width:min(100% - 32px,440px);margin:auto;padding:calc(24px + env(safe-area-inset-top)) 0 calc(40px + env(safe-area-inset-bottom));display:grid;gap:12px}
+section{min-width:0;padding:18px;border-radius:24px;background:color-mix(in srgb,var(--fg) 5%,transparent);border:1px solid color-mix(in srgb,var(--fg) 12%,transparent);box-shadow:inset 0 1px color-mix(in srgb,var(--fg) 12%,transparent);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+h1{margin:0 2px 8px;font-size:1.25rem;font-weight:600}h2{margin:0 0 12px;font-size:.95rem;font-weight:600}p{margin:8px 0}small{color:color-mix(in srgb,var(--fg) 60%,transparent)}
+.screen{aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;pointer-events:none}.screen iframe{width:100%;height:100%;border:0}
+button{border:0;border-radius:999px;padding:10px 16px;color:var(--fg);font:600 .85rem inherit;font-family:inherit;background:color-mix(in srgb,var(--fg) 10%,transparent);cursor:pointer}
+button:active{opacity:.7}button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.main{width:100%;margin-top:4px;padding:13px;background:var(--fg);color:var(--bg)}
+form{display:flex;gap:8px}input[type=search],input[type=text]{flex:1;min-width:0;border:0;border-radius:999px;padding:11px 16px;background:color-mix(in srgb,var(--fg) 8%,transparent);color:inherit;font:inherit;font-size:16px}::placeholder{color:color-mix(in srgb,var(--fg) 40%,transparent)}
+summary{margin-top:14px;font-size:.85rem;color:color-mix(in srgb,var(--fg) 60%,transparent);cursor:pointer}details label{display:block;margin-top:10px;font-size:.82rem}input[type=range]{width:100%;accent-color:var(--fg)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--fg) 8%,transparent)}.row:last-child{border:0}.row img{width:44px;height:44px;border-radius:10px;object-fit:cover}.row div{flex:1;min-width:0}.row b,.row small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.row b{font-weight:600;font-size:.9rem}
+header{display:flex;justify-content:space-between;align-items:center}header h1{margin:0}
+#eq{display:flex;align-items:end;gap:3px;height:14px;margin-top:8px}#eq i{width:3px;height:100%;background:var(--fg);transform-origin:bottom;transform:scaleY(.2);transition:transform .3s}.live #eq i{animation:eq .9s ease-in-out infinite alternate}#eq i:nth-child(2){animation-delay:-.6s}#eq i:nth-child(3){animation-delay:-.3s}#eq i:nth-child(4){animation-delay:-.8s}
+#lyr{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--bg);padding:calc(16px + env(safe-area-inset-top)) 20px env(safe-area-inset-bottom);animation:up .45s cubic-bezier(.22,1,.36,1)}
+#lines{flex:1;overflow-y:auto;position:relative;padding:35vh 0;scrollbar-width:none}#lines p{margin:0;padding:10px 0;font-size:1.7rem;font-weight:700;line-height:1.5;opacity:.25;transform:scale(.92);transform-origin:left;transition:opacity .4s,transform .4s}#lines p.now{opacity:1;transform:none}#lines p.now span{opacity:.35;transition:opacity .2s}#lines p.now span.sung{opacity:1}
+@keyframes eq{to{transform:scaleY(1)}}@keyframes up{from{opacity:0;transform:translateY(28px)}}
+section,.row{animation:up .55s cubic-bezier(.22,1,.36,1) backwards}section:nth-of-type(3){animation-delay:.08s}section:nth-of-type(4){animation-delay:.16s}
+.swap{animation:up .5s cubic-bezier(.22,1,.36,1)}button{transition:transform .15s,background .3s,color .3s}button:active{transform:scale(.94)}details[open] label{animation:up .3s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div id="art"></div><main>
+<header><h1>ตู้เพลงปาร์ตี้</h1><button id="theme">ขาว / ดำ</button></header>
 <section id="join"><h2>เข้าห้อง</h2><form id="joinForm"><input id="code" type="text" maxlength="6" placeholder="รหัส 6 หลัก" autocomplete="off"><button>เข้าห้อง</button></form></section>
-<section class="in" hidden><div class="screen"><div id="yt"></div></div><h2 id="title" style="margin:12px 0 2px">รอเจ้าภาพเลือกเพลง</h2><small id="artist"></small><p><small id="status">กำลังเชื่อมต่อ…</small></p><button id="listen" class="main">เปิดเสียงเครื่องนี้</button>
-<label>ปรับจังหวะเครื่องนี้ <output id="trimOut">0</output> มิลลิวินาที<input id="trim" type="range" min="-1000" max="1000" step="50" value="0"></label><small>ถ้าเสียงมาช้ากว่าเครื่องอื่น (เช่นลำโพงบลูทูธ) ให้เลื่อนไปทางขวา</small></section>
+<section class="in" hidden><div class="screen"><div id="yt"></div></div><h2 id="title" style="margin:12px 0 2px">รอเจ้าภาพเลือกเพลง</h2><small id="artist"></small><div id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p><small id="status">กำลังเชื่อมต่อ…</small></p><button id="listen" class="main">เปิดเสียงเครื่องนี้</button>
+<button id="openLyr" class="main">เนื้อเพลง</button><details><summary>ปรับจังหวะเสียง</summary><label>ปรับจังหวะเครื่องนี้ <output id="trimOut">0</output> มิลลิวินาที<input id="trim" type="range" min="-1000" max="1000" step="50" value="0"></label><small>ถ้าเสียงมาช้ากว่าเครื่องอื่น (เช่นลำโพงบลูทูธ) ให้เลื่อนไปทางขวา</small></details></section>
 <section class="in" hidden><h2>ขอเพลง</h2><form id="search"><input id="q" type="search" placeholder="ชื่อเพลงหรือศิลปิน" required><button>ค้นหา</button></form><div id="found"></div></section>
 <section class="in" hidden><h2>คิวปาร์ตี้</h2><div id="queue"><small>ยังไม่มีคนขอเพลง</small></div></section>
 </main>
+<div id="lyr" hidden><header><b id="lyrTitle"></b><button id="closeLyr">ปิด</button></header><div id="lines" aria-live="off"></div></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -46,10 +55,10 @@ function connect(){clearTimeout(retry);retry=0;peer?.destroy();pings=[];offset=n
   link.on('close',again);link.on('error',again);
   link.on('data',m=>{if(m.type==='pong')pong(m);else if(m.type==='state')list($('#queue'),m.songs,s=>'โหวต '+(s.votes||0));else if(m.song){state=m;show(m.song)}})})}
 
-function show(s){if($('#title').textContent===s.title)return;$('#title').textContent=s.title||'';$('#artist').textContent=s.artist||'';if(s.thumbnail)$('#art').style.backgroundImage=`url("${encodeURI(s.thumbnail)}")`}
+function show(s){if($('#title').textContent===s.title)return;$('#title').textContent=s.title||'';for(const e of[$('#title'),$('#artist')]){e.classList.remove('swap');void e.offsetWidth;e.classList.add('swap')}$('#artist').textContent=s.artist||'';if(s.thumbnail)$('#art').style.backgroundImage=`url("${encodeURI(s.thumbnail)}")`}
 function list(box,songs,label){box.replaceChildren(...songs.map(s=>{const row=document.createElement('div'),img=new Image(),text=document.createElement('div'),b=document.createElement('button');row.className='row';img.referrerPolicy='no-referrer';img.src=s.thumbnail||'';img.alt='';
  text.append(Object.assign(document.createElement('b'),{textContent:s.title}),Object.assign(document.createElement('small'),{textContent:s.artist||''}));
- b.textContent=label(s);b.onclick=()=>{if(!link?.open)return $('#status').textContent='ยังไม่เชื่อมต่อ ลองอีกครั้ง';link.send({type:'request',guest,song:s});b.textContent='ส่งแล้ว'};row.append(img,text,b);return row}));
+ row.style.animationDelay=Math.min(songs.indexOf(s),6)*50+'ms';b.textContent=label(s);b.onclick=()=>{if(!link?.open)return $('#status').textContent='ยังไม่เชื่อมต่อ ลองอีกครั้ง';link.send({type:'request',guest,song:s});b.textContent='ส่งแล้ว'};row.append(img,text,b);return row}));
  if(!songs.length)box.innerHTML='<p><small>ยังไม่มีเพลง</small></p>'}
 
 // ---------- ซิงก์เสียง: แก้เฉพาะตอนเพี้ยนจริง ไม่ seek ถี่จนสะดุด ----------
@@ -68,6 +77,29 @@ function tick(){if(!on||!ready||!state||offset===null)return;
  if(sought)lead=Math.min(2,Math.max(0,lead-d*.6));
  sought=true;hold=now+5000;player.seekTo(target+lead,true)}
 setInterval(tick,400);
+
+// ---------- โหมดเนื้อเพลง ----------
+let lyrId='',lines=[],active=null;
+async function loadLyrics(){const song=state?.song,box=$('#lines');if(!song){box.innerHTML='<p class="now">รอเจ้าภาพเลือกเพลง</p>';return}
+ if(lyrId===song.videoId)return;const id=lyrId=song.videoId;lines=[];active=null;$('#lyrTitle').textContent=song.title||'';box.innerHTML='<p class="now">กำลังค้นหาเนื้อเพลง…</p>';
+ try{const r=await fetch('/api/lyrics?'+new URLSearchParams({artist:song.artist||'',song:song.title||'',word:'true'})),d=await r.json();if(!r.ok)throw 0;if(id!==lyrId)return;
+  const timed=d.timed_lyrics||[],plain=(d.lyrics||'').split('\n').filter(Boolean);box.replaceChildren();
+  lines=timed.map(l=>{const p=document.createElement('p'),words=(l.words||[]).map(w=>{const e=document.createElement('span');e.textContent=w.text??w.word??'';e.start=+(w.start??w.start_time??0);return e});
+   words.length?p.append(...words):p.textContent=l.text||l.content||'';box.append(p);return{p,words,start:+(l.start_time??l.start??0)}});
+  if(!timed.length)for(const t of plain.length?plain:['ไม่พบเนื้อเพลงสำหรับเพลงนี้'])box.append(Object.assign(document.createElement('p'),{textContent:t,className:'now'}));
+  box.scrollTop=0}catch{if(id!==lyrId)return;lyrId='';box.innerHTML='<p class="now">โหลดเนื้อเพลงไม่ได้ ปิดแล้วเปิดใหม่อีกครั้ง</p>'}}
+function songTime(){if(on&&ready&&loaded===state.song.videoId&&player.getPlayerState()===1)return player.getCurrentTime();
+ return state.position+(state.playing&&offset!==null?(Date.now()+offset-state.at)/1000:0)}
+function frame(){if($('#lyr').hidden)return;requestAnimationFrame(frame);if(!state||!lines.length||state.song.videoId!==lyrId)return;const ms=songTime()*1000;
+ let cur=null;for(const l of lines){if(l.start<=ms)cur=l;else break}
+ if(cur!==active){active?.p.classList.remove('now');active=cur;if(cur){cur.p.classList.add('now');$('#lines').scrollTo({top:cur.p.offsetTop-$('#lines').clientHeight/2+cur.p.offsetHeight/2,behavior:'smooth'})}}
+ cur?.words.forEach(w=>w.classList.toggle('sung',w.start<=ms))}
+$('#openLyr').onclick=()=>{$('#lyr').hidden=false;lyrId='';loadLyrics();frame()};
+$('#closeLyr').onclick=()=>$('#lyr').hidden=true;
+setInterval(()=>{document.body.classList.toggle('live',!!state?.playing);if(!$('#lyr').hidden&&state)loadLyrics()},500);
+const theme=t=>{document.documentElement.dataset.theme=t;$('meta[name=theme-color]').content=t==='light'?'#ffffff':'#000000';try{localStorage.theme=t}catch{}};
+let saved;try{saved=localStorage.theme}catch{}theme(saved||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'));
+$('#theme').onclick=()=>theme(document.documentElement.dataset.theme==='light'?'dark':'light');
 
 window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{playerVars:{playsinline:1,controls:0,rel:0,disablekb:1},events:{onReady:()=>ready=true,onError:()=>$('#status').textContent='เพลงนี้เล่นบนเว็บไม่ได้'}})};
 document.head.append(Object.assign(document.createElement('script'),{src:'https://www.youtube.com/iframe_api'}));
