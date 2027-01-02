@@ -448,6 +448,29 @@ def party_next():
     return jsonify({"song": rows[0] if rows else None})
 
 
+@app.get("/launch.mp4")
+def launch_video():
+    return send_from_directory(BASE, "launch.mp4")
+
+
+# ---------- ล็อกเว็บจนถึงวันเปิดตัว 4 ม.ค. 2570 00:00 น. (เวลาไทย) ----------
+OPEN_AT = 1798995600
+
+
+@app.before_request
+def lock_until_launch():
+    key = os.getenv("PREVIEW_KEY")  # ตั้งค่านี้ถ้าเจ้าของอยากเข้าก่อน: /?preview=รหัส
+    if key and request.args.get("preview") == key:
+        session["preview"] = True
+    if time.time() < OPEN_AT and request.path in ("/", "/party") and not session.get("preview"):
+        return redirect("/start")
+
+
+@app.get("/start")
+def start_page():
+    return send_from_directory(BASE, "start.html")
+
+
 @app.get("/party")
 def party_page():
     return send_from_directory(BASE, "party.html")
