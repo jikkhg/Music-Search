@@ -45,22 +45,42 @@
 
   const sheet = document.createElement('dialog');
   sheet.id = 'themeSheet';
-  sheet.innerHTML = '<b>เลือกธีม</b><div>' + themes.map(([id, name]) => `<button type="button" data-theme="${id}"><i></i>${name}</button>`).join('') + '</div>';
+  sheet.innerHTML = '<span class="wheel-label">ธีม</span><div class="wheel">' + themes.map(([id, name]) => `<button type="button" data-theme="${id}">${name}</button>`).join('') + '</div><span class="wheel-arrow" aria-hidden="true">←</span>';
   document.body.append(sheet);
   function apply(id) {
     panel.dataset.art = id;
+    const lyricsBox = document.querySelector('#lyrics');
+    if (lyricsBox) lyricsBox.dataset.art = id;
     for (const b of sheet.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.theme === id);
     try { localStorage.setItem('artTheme', id); } catch {}
   }
   let saved;
   try { saved = localStorage.getItem('artTheme'); } catch {}
   apply(themes.some(t => t[0] === saved) ? saved : 'full');
+  // ล้อเลื่อน: รายการที่อยู่ตรงแถบกลางคือธีมที่ใช้อยู่
+  const wheel = sheet.querySelector('.wheel');
+  const items = [...wheel.children];
+  const step = () => items[0].offsetHeight;
+  wheel.addEventListener('scroll', () => {
+    const b = items[Math.round(wheel.scrollTop / step())];
+    if (sheet.open && b && b.dataset.theme !== panel.dataset.art) { apply(b.dataset.theme); navigator.vibrate?.(5); }
+  }, { passive: true });
   sheet.onclick = e => {
-    const b = e.target.closest('button');
-    if (b) apply(b.dataset.theme);
-    if (b || e.target === sheet) sheet.close();
+    const b = e.target.closest('.wheel button');
+    if (b && b.dataset.theme !== panel.dataset.art) return wheel.scrollTo({ top: items.indexOf(b) * step(), behavior: 'smooth' });
+    if (!b && e.target !== sheet) return;
+    sheet.classList.add('folding'); // หุบเหลือตัวที่เลือกก่อนปิด
+    setTimeout(() => { sheet.close(); sheet.classList.remove('folding'); }, 280);
   };
-  const open = () => { if (!sheet.open) sheet.showModal(); };
+  const open = anchor => {
+    if (sheet.open) return;
+    sheet.showModal();
+    // วางรายการตรงกลางให้ตรงกับปุ่ม ◐ และไม่ให้ล้นจอ
+    const r = (anchor?.getBoundingClientRect ? anchor : button).getBoundingClientRect(), w = sheet.offsetWidth, h = sheet.offsetHeight;
+    sheet.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.right - w))}px`;
+    sheet.style.top = `${Math.max(8, Math.min(innerHeight - h - 8, r.top + r.height / 2 - h / 2))}px`;
+    wheel.scrollTop = items.findIndex(b => b.dataset.theme === panel.dataset.art) * step();
+  };
 
   // กดค้าง 0.5 วินาที (ถ้าลากเกิน 10px ถือว่าปัดปิดหน้าตามเดิม)
   let timer, x, y;
@@ -82,6 +102,11 @@
   // ปุ่มเปลี่ยนธีม สำหรับคนที่ไม่รู้ว่าต้องกดค้าง
   const button = Object.assign(document.createElement('button'), { type: 'button', className: 'expanded-star', title: 'เปลี่ยนธีม', ariaLabel: 'เปลี่ยนธีม', textContent: '◐', onclick: open });
   panel.querySelector('.expanded-head').append(button);
+
+  // ปุ่มเลือกธีมในหน้าเนื้อเพลง
+  const lyricsTheme = Object.assign(document.createElement('button'), { type: 'button', title: 'เปลี่ยนธีม', ariaLabel: 'เปลี่ยนธีม', textContent: '◐' });
+  lyricsTheme.onclick = () => open(lyricsTheme);
+  document.querySelector('#lyrics header')?.append(lyricsTheme);
 
   const cover = () => document.documentElement.style.setProperty('--cover', art.getAttribute('src') ? `url("${art.src}")` : 'none');
   new MutationObserver(cover).observe(art, { attributes: true, attributeFilter: ['src'] });

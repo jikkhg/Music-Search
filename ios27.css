@@ -1,0 +1,55 @@
+/* เปิดเนื้อเพลงแล้วหน้าเล่นเพลงยังเต็มจอ ไม่หดครึ่งจอ */
+@media (max-width: 760px) { html body.lyrics-open #expandedPlayer { height: 100dvh; } }
+/* ปุ่มปาร์ตี้ที่หลุดมาเป็นปุ่มดิบมุมล่างซ้ายบนจอกว้าง (จอคอมมีปุ่มในแถบข้าง โทรศัพท์มีในหน้าตั้งค่า) */
+html body #partyLauncher { display: none !important; }
+
+/* เลือกธีมแบบล้อเลื่อน */
+html body dialog#themeSheet[open] { display: grid; grid-template-columns: auto 190px 20px; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 16px); margin: auto auto 40px; padding: 0 20px; border: 0; border-radius: 28px; background: #000e; color: #fff; box-shadow: 0 20px 60px #0008; overflow: hidden; }
+html body dialog#themeSheet::backdrop { background: #0003; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html body #themeSheet .wheel-label, html body #themeSheet .wheel-arrow { color: #8e8e93; font-size: 1.15rem; }
+html body #themeSheet div.wheel { display: block; height: 220px; margin: 0; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(#0000, #000 38%, #000 62%, #0000); mask-image: linear-gradient(#0000, #000 38%, #000 62%, #0000);
+  background: linear-gradient(#0000 88px, #ffffff1f 88px 132px, #0000 132px); }
+html body #themeSheet .wheel::before, html body #themeSheet .wheel::after { content: ""; display: block; height: 88px; }
+html body #themeSheet .wheel button { display: block; width: 100%; height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: none; box-shadow: none; color: #8e8e93; font-size: 1.15rem; text-align: left; white-space: nowrap; scroll-snap-align: center; transition: color .2s, opacity .25s; }
+html body.ui2 dialog#themeSheet .wheel button[aria-pressed="true"] { color: #fff !important; }
+html body #themeSheet.folding .wheel button:not([aria-pressed="true"]) { opacity: 0; }
+
+/* ล้อเลื่อนขนาดเล็กตรงปุ่ม: กระจกใสนิดๆ ชัดเฉพาะตัวกลาง บนล่างเบลอ */
+html body dialog#themeSheet[open] { position: fixed; right: auto; bottom: auto; display: block; width: 156px; margin: 0; padding: 4px; border-radius: 20px; background: #1c1c1e99; -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: 0 10px 30px #0006, inset 0 0 0 .5px #ffffff30; }
+html body dialog#themeSheet::backdrop { background: transparent; }
+html body #themeSheet .wheel-label, html body #themeSheet .wheel-arrow { display: none; }
+html body #themeSheet div.wheel { height: 120px; -webkit-mask-image: linear-gradient(#0003, #000 34%, #000 66%, #0003); mask-image: linear-gradient(#0003, #000 34%, #000 66%, #0003);
+  background: linear-gradient(#0000 40px, #ffffff24 40px 80px, #0000 80px); }
+html body #themeSheet .wheel::before, html body #themeSheet .wheel::after { height: 40px; }
+html body #themeSheet .wheel button { height: 40px; font-size: .9rem; text-align: center; filter: blur(1.8px); transition: filter .2s, color .2s, opacity .25s; }
+html body #themeSheet .wheel button[aria-pressed="true"] { filter: none; }
+
+/* ธีมภาพเต็มจอ: ปกคมชัดด้านบนแล้วค่อยๆ กลืนลงพื้น (เดิมโดนเบลอจากสไตล์พื้นหลังหลัก) */
+html body #expandedPlayer[data-art="photo"] { background: #0b0b0d; }
+html body #expandedPlayer[data-art="photo"]::before { inset: 0 0 auto; height: 72%; background: var(--cover) center / cover; filter: none; opacity: 1; transform: none; animation: none;
+  -webkit-mask-image: linear-gradient(#000 55%, #0000); mask-image: linear-gradient(#000 55%, #0000); }
+html body #expandedPlayer[data-art="photo"]::after { background: linear-gradient(#0000 40%, #000a 72%, #000d); }
+/* แถวที่เลือกในล้อเลื่อน: แคปซูลมน */
+html body #themeSheet div.wheel { background: none; }
+html body #themeSheet .wheel button[aria-pressed="true"] { border-radius: 14px; background: #ffffff29; box-shadow: inset 0 1px #ffffff33; font-weight: 600; }
+/* ธีมกระจก: ปุ่มสุ่มและเล่นซ้ำไม่ล้นกรอบ */
+@media (max-width: 760px) { html body #expandedPlayer[data-art="glass"] .expanded-controls { gap: clamp(14px, 6vw, 40px); } }
+
+/* หน้าเนื้อเพลง: ชื่อเพลงหนึ่งบรรทัด ปุ่มเรียงแถวเดียว และใช้ธีมปกเดียวกับหน้าเล่นเพลง */
+html body #lyrics.lyrics-open header { flex-wrap: wrap; column-gap: 12px; row-gap: 12px; }
+html body #lyrics.lyrics-open header h2 { flex: 1 1 calc(100% - 70px); }
+html body #lyrics.lyrics-open header button { width: 40px; height: 40px; background: #ffffff1f; box-shadow: inset 0 0 0 .5px #ffffff40; }
+@media (min-width: 761px) {
+  html body #lyrics.lyrics-open header { justify-content: flex-start; align-content: center; padding-inline: max(20px, calc((44vw - min(52vh, 36vw)) / 2)); }
+  html body #lyrics.lyrics-open header img { width: min(52vh, 36vw); }
+  html body #lyrics.lyrics-open header h2 { flex-basis: 100%; margin-top: 10px; }
+}
+html body #lyrics:is([data-art="spin"], [data-art="circle"], [data-art="vinyl"], [data-art="vinyllight"]) header img { border-radius: 50%; }
+html body #lyrics:is([data-art="vinyl"], [data-art="vinyllight"]) header img { box-sizing: border-box; border: 6px solid #111; }
+html body #lyrics[data-art="vinyllight"] header img { border-color: #e8e4da; }
+@media (min-width: 761px) { html body #lyrics:is([data-art="vinyl"], [data-art="vinyllight"]) header img { border-width: 34px; } }
+@media (prefers-reduced-motion: no-preference) { html body #lyrics[data-art="spin"] header img, html body #lyrics:is([data-art="vinyl"], [data-art="vinyllight"]) header img { animation: discSpin 18s linear infinite; } }
+html body #lyrics[data-art="glass"] header img { box-sizing: border-box; padding: 8px; background: #ffffff33; box-shadow: inset 1px 1px 0 #fff9, 0 24px 50px #0006; }
+html body #lyrics.lyrics-open[data-art="photo"]::before { inset: 0; filter: brightness(.5) saturate(1.2); animation: none; }
+html body #lyrics.lyrics-open[data-art="light"]::before { background: radial-gradient(circle at 25% 30%, #ff2d7a, transparent 45%), radial-gradient(circle at 75% 35%, #2de2ff, transparent 45%), radial-gradient(circle at 50% 75%, #8b5cff, transparent 50%), #08060f; }

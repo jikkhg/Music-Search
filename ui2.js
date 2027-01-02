@@ -37,6 +37,15 @@
     }
     results.replaceChildren(heading, list);
   }
+  const fullscreenOn = () => Boolean(document.fullscreenElement);
+  async function toggleFullscreen() {
+    const root = document.documentElement;
+    if (!root.requestFullscreen) return toast('เบราว์เซอร์นี้ไม่รองรับโหมดเต็มจอ');
+    try {
+      await (fullscreenOn() ? document.exitFullscreen() : root.requestFullscreen());
+      if (results.dataset.view === 'settings') pages.settings();
+    } catch { toast('เปิดโหมดเต็มจอไม่ได้'); }
+  }
   const pages = {
     library: () => page(store.get() ? `คลังของ ${store.get()}` : 'คลังเพลง', 'ui2-list', [
       ['▶', 'กำลังเล่น', () => queue[current] ? openExpanded() : toast('ยังไม่ได้เล่นเพลง')],

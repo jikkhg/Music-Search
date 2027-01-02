@@ -1,0 +1,12 @@
+/* แก้ UI และอนิเมชันบนโทรศัพท์ (ต้องโหลดเป็นไฟล์สุดท้าย) */
+@media (max-width: 760px) {
+  /* ชื่อเพลงอยู่บรรทัดของตัวเอง ปุ่มลงไปแถวล่าง */
+  html body #expandedPlayer .expanded-head { flex-wrap: wrap; justify-content: space-between; }
+  html body #expandedPlayer .expanded-names { flex: 1 0 100%; }
+  /* จอเตี้ย: ย่อปกเพื่อให้ปุ่มควบคุมไม่ตกจอ */
+  html body #expandedPlayer .expanded-art-wrap { width: min(86vw, 360px, max(150px, 100dvh - 450px)); }
+}
+/* ตัดเบลอออกจากอนิเมชันรายการ ลดอาการกระตุก */
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  @keyframes mIn { from { opacity: 0; translate: 0 16px; } }
+}
