@@ -616,3 +616,39 @@ body.artist-view .artist-hero { margin-top: -10px; min-height: max(380px, 68vh);
   .mobile-nav { border-top-color: #38383a; background: #1c1c1ee8; box-shadow: 0 -8px 24px #0008; }
   #player .bar { border-color: #48484a; background: #1c1c1ef2; box-shadow: 0 7px 20px #0008; }
 }
+
+/* ===== ปุ่มควบคุมและแถบเสียงแบบเรียบสไตล์ iPhone ===== */
+html body #expandedPlayer .expanded-controls { justify-content: center; gap: clamp(28px, 11vw, 56px); margin: 22px 0 14px; padding: 0; border: 0; border-radius: 0; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html body #expandedPlayer .expanded-controls button { flex: none; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: #fff; }
+html body #expandedPlayer .expanded-controls button svg { width: 38px; height: 38px; }
+html body #expandedPlayer .expanded-controls .expanded-play svg { width: 48px; height: 48px; }
+/* สุ่มและเล่นซ้ำ: ปุ่มเล็กอยู่ริมสองข้าง เปิดอยู่จะมีพื้นขาวจางๆ */
+html body #expandedPlayer .expanded-controls button:is([data-expanded="shuffle"], [data-expanded="repeat"]) { width: 36px; height: 36px; opacity: .55; margin-inline: -14px; }
+html body #expandedPlayer .expanded-controls button:is([data-expanded="shuffle"], [data-expanded="repeat"]) svg { width: 20px; height: 20px; }
+html body #expandedPlayer .expanded-controls button:is([data-expanded="shuffle"], [data-expanded="repeat"])[aria-pressed="true"] { opacity: 1; background: #ffffff2e; }
+
+html body #expandedPlayer .volume-row { gap: 12px; margin-top: 6px; }
+html body #expandedPlayer .volume-row button { flex: none; width: 28px; height: 28px; padding: 0; border: 0; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 0; color: #fff; opacity: .65; }
+html body #expandedPlayer .volume-row button::before { content: ""; display: block; width: 20px; height: 20px; margin: auto; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+html body #expandedPlayer .volume-row [data-vol="-10"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 9h3l5-4v14l-5-4H7z'/%3E%3C/svg%3E"); }
+html body #expandedPlayer .volume-row [data-vol="10"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3z'/%3E%3Cpath d='M15 8.5a5 5 0 0 1 0 7M18 5.5a9 9 0 0 1 0 13' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+html body #expandedPlayer .volume-row output { display: none; }
+html body #expandedPlayer #expandedVolume::-webkit-slider-runnable-track { height: 7px; border-radius: 99px; background: linear-gradient(90deg, #fff calc(var(--p) * 100%), #ffffff3d 0); }
+/* ไม่มีหัวเลื่อน เหลือแค่แถบ กดหรือลากได้เหมือนเดิม */
+html body #expandedPlayer #expandedVolume::-webkit-slider-thumb { -webkit-appearance: none; width: 7px; height: 7px; margin-top: 0; border-radius: 50%; background: #fff; box-shadow: none; transform: none; }
+html body #expandedPlayer #expandedVolume::-moz-range-track { height: 7px; border-radius: 99px; background: #ffffff3d; }
+html body #expandedPlayer #expandedVolume::-moz-range-progress { height: 7px; border-radius: 99px; background: #fff; }
+html body #expandedPlayer #expandedVolume::-moz-range-thumb { width: 7px; height: 7px; border: 0; background: #fff; box-shadow: none; }
+/* แถบเวลาเพลงให้เข้าชุดกับแถบเสียง */
+html body #expandedPlayer .progress-wrap input[type="range"]::-webkit-slider-runnable-track { height: 7px; border-radius: 99px; background: linear-gradient(90deg, #fff calc(var(--p) * 100%), #ffffff3d 0); }
+html body #expandedPlayer .progress-wrap input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 7px; height: 7px; margin-top: 0; border-radius: 50%; background: #fff; box-shadow: none; transform: none; }
+html body #expandedPlayer .progress-wrap input[type="range"]::-moz-range-track { height: 7px; border-radius: 99px; background: #ffffff3d; }
+html body #expandedPlayer .progress-wrap input[type="range"]::-moz-range-progress { height: 7px; border-radius: 99px; background: #fff; }
+html body #expandedPlayer .progress-wrap input[type="range"]::-moz-range-thumb { width: 7px; height: 7px; border: 0; background: #fff; box-shadow: none; }
+
+/* ปุ่ม ⋮ มุมขวาบนย้ายไปอยู่ในเมนู ⋯ แล้ว */
+html body .mode-buttons { display: none; }
+/* ตอนดู MV ปุ่ม ⋯ ถูกซ่อน จึงเหลือปุ่ม "ปิด MV" ไว้มุมขวาบน */
+html body.mv-on .mode-buttons { display: flex; }
+html body.mv-on .mode-buttons button:nth-child(2) { display: block; background: #000b; }
+html body.mv-on .mode-buttons button:not(:nth-child(2)) { display: none; }

@@ -47,7 +47,7 @@
   const grab = document.createElement('button');
   grab.type = 'button';
   grab.className = 'sheet-grab';
-  grab.ariaLabel = 'ลากลงเพื่อปิด';
+  grab.ariaLabel = 'ปิด (กดหรือลากลง)';
   panel.append(grab);
   const css = document.createElement('style');
   css.textContent = `
@@ -56,6 +56,10 @@
     #expandedPlayer .expanded-art-wrap { touch-action: none; user-select: none; cursor: grab; }
     #expandedPlayer .expanded-art-wrap img { -webkit-user-drag: none; }`;
   document.head.append(css);
+  // แตะหรือคลิกขีดด้านบน (ไม่ได้ลาก) ก็ปิดได้
+  let downAt = 0;
+  grab.addEventListener('pointerdown', e => { downAt = e.clientY; });
+  grab.addEventListener('click', e => { if (!e.detail || Math.abs(e.clientY - downAt) < 6) closeExpanded(); });
 
   for (const handle of [grab, panel.querySelector('.expanded-art-wrap')]) {
     let start = null, moved = 0;

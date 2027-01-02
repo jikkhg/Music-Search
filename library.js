@@ -284,6 +284,11 @@ function openMenu(song, x, y, row) {
     ['แชร์เพลง', () => share(song)],
     ['เปิดใน YouTube', `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`]
   ].filter(Boolean);
+  // ⋯ ในหน้าเล่นเพลง: รวม MV และคาราโอเกะไว้บนสุด (แทนปุ่ม ⋮ มุมขวาบน)
+  if (row?.dataset.menu === '') {
+    const modes = [...document.querySelectorAll('.mode-buttons button:not(.mode-dots)')];
+    items.unshift(...modes.map(button => [button.textContent, () => button.click()]));
+  }
   menu.replaceChildren(...items.map(([text, run]) => {
     const link = typeof run === 'string'; // ข้อความคือที่อยู่เว็บ ให้เป็นลิงก์จริง
     const b = document.createElement(link ? 'a' : 'button');
